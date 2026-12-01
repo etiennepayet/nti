@@ -59,6 +59,27 @@ Archive SHA-256:
 
 The archive contains 468 files (about 165 MiB uncompressed; about 3.21 MiB compressed). Extracted data are ignored by the supplied `.gitignore` so that running the checks does not add the large data tree to Git. Do not commit the archive itself. The article can be compiled before installing the data; the proof and witness checks require installation.
 
+
+### HTTPS certificate errors
+
+If `python3 fetch_reproduction.py` reports `CERTIFICATE_VERIFY_FAILED`, Python could not verify the HTTPS certificate. This is a local certificate configuration problem, not evidence that the release is unpublished. Do not disable certificate verification.
+
+On macOS, if `/etc/ssl/cert.pem` exists, use the system CA bundle for this command:
+
+```sh
+SSL_CERT_FILE=/etc/ssl/cert.pem python3 fetch_reproduction.py
+```
+
+For a lasting fix, configure the trusted CA certificates for your Python installation. Installations from python.org on macOS provide `Install Certificates.command` in their `/Applications/Python 3.x/` folder. On other systems, use the certificate setup recommended by your Python distributor; on a managed network, consult your administrator about its trusted CA certificates.
+
+Alternatively, download `LLM-TermCOMP-reproduction.tar.gz` from the [release](https://github.com/etiennepayet/nti/releases/tag/llm-termcomp-artifact-v1) using your browser, then run:
+
+```sh
+python3 fetch_reproduction.py --archive /path/to/LLM-TermCOMP-reproduction.tar.gz
+```
+
+Offline installation performs the same archive and individual file hash checks.
+
 ## Organization
 
 | Location | Distribution and contents |

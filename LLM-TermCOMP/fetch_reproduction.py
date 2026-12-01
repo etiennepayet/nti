@@ -4,6 +4,7 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 import shutil
+import ssl
 import tarfile
 import tempfile
 import urllib.error
@@ -78,7 +79,20 @@ def main():
                     shutil.copyfileobj(response, output)
                 install(archive, manifest)
     except (OSError, ValueError, tarfile.TarError, urllib.error.URLError) as exc:
-        parser.exit(1, f'Installation failed: {exc}\nThe release must be published before download is available; --archive supports offline installation.\n')
+        reason = exc.reason if isinstance(exc, urllib.error.URLError) else exc
+        if isinstance(reason, ssl.SSLCertVerificationError):
+            hint = ('Python could not verify the HTTPS certificate. Check its trusted CA certificates; '
+                    'this does not mean the release is unpublished.\n'
+                    'See the README section "HTTPS certificate errors". Do not disable TLS verification.\n')
+        elif isinstance(exc, urllib.error.HTTPError) and exc.code == 404:
+            hint = ('GitHub returned HTTP 404. Check the release URL and archive availability.\n')
+        elif isinstance(exc, urllib.error.URLError):
+            hint = ('Download failed. Check your network connection, proxy settings and the release URL.\n')
+        else:
+            hint = 'Check the file path, permissions and integrity error above.\n'
+        if not args.archive:
+            hint += 'You can also download the archive in a browser and install it with --archive PATH.\n'
+        parser.exit(1, f'Installation failed: {exc}\n{hint}')
 
 if __name__ == '__main__':
     main()
