@@ -1,0 +1,5 @@
+(format TRS)
+(fun |0| 0)
+(fun f 1)
+(fun g 1)
+(rule (f x) (g (f x)))

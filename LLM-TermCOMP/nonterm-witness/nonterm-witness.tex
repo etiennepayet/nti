@@ -1,0 +1,588 @@
+\documentclass{llncs}
+
+\usepackage[T1]{fontenc}
+\usepackage{amsmath}
+\usepackage{booktabs,tabularx}
+
+\newcommand{\ie}{\textit{i.e.}, }
+\newcommand{\eg}{\textit{e.g.}, }
+
+%% Arrows:
+\newcommand{\rw}{\mathrel{\to}}
+
+%% Constant and function symbols:
+\newcommand{\fsym}{\operatorname{\mathsf{f}}}
+\newcommand{\gsym}{\operatorname{\mathsf{g}}}
+\newcommand{\hsym}{\operatorname{\mathsf{h}}}
+\newcommand{\ssym}{\operatorname{\mathsf{s}}}
+\newcommand{\zero}{\mathsf{0}}
+\newcommand{\one}{\mathsf{1}}
+\newcommand{\mappend}{\operatorname{\mathsf{app}}}
+\newcommand{\mmmappend}{\operatorname{\mathsf{app3}}}
+\newcommand{\mtrue}{\operatorname{\mathsf{true}}}
+\newcommand{\mfalse}{\operatorname{\mathsf{false}}}
+\newcommand{\mgt}{\operatorname{\mathsf{gt}}}
+\newcommand{\plusone}{\operatorname{\mathsf{plus1}}}
+\newcommand{\plustwo}{\operatorname{\mathsf{plus2}}}
+
+%% Sequences:
+\newcommand{\sequence}[1]{\left\langle{#1}\right\rangle}
+\newcommand{\stem}{\tau}
+\newcommand{\mloop}{\lambda}
+
+\begin{document}
+%
+\title{A Non-Termination Witness Format for\\
+Term Rewrite Systems and Logic Programs}
+%
+\author{Étienne Payet\orcidID{0000-0002-3519-025X}}
+%
+\authorrunning{E. Payet}
+%
+\institute{LIM - Université de la Réunion, France\\
+\email{etienne.payet@univ-reunion.fr}\\
+\url{http://lim.univ-reunion.fr/staff/epayet/}}
+%
+\maketitle
+\pagestyle{plain}
+\thispagestyle{plain}
+%
+\begin{abstract}
+    We present version 1 of a non-termination witness format
+    for term rewriting and logic programming, defining its syntax and semantics.
+
+    \keywords{Non-Termination \and
+    Term Rewriting \and Logic Programming}
+\end{abstract}
+
+We suppose the reader is familiar with the basics of
+term rewriting and logic programming
+(see, \eg~\cite{apt97,baaderN98}).
+
+%%%%%%%%%%%%%%%%%%%%%%%
+\section{Candidate witnesses}
+%%%%%%%%%%%%%%%%%%%%%%%
+Let $P$ be a term rewrite system or a logic program,
+\ie a finite set of rules.
+
+\begin{definition}[State and position]\hfill
+    \begin{itemize}
+        \item In term rewriting, a \emph{state} is a
+        term and a \emph{position} is a finite string of
+        positive integers indicating successive argument
+        indices and identifying a subterm.
+        The empty string $\varepsilon$ denotes the root
+        position. We use juxtaposition for position
+        concatenation; a dot may also be used as a separator,
+        as in $1.2$, which denotes the second argument of the
+        first argument.
+        \item In logic programming, a \emph{state} is a query,
+        \ie a finite sequence of atoms, and a \emph{position}
+        is the index of an atom in a query, with the first
+        atom having index $1$. Such an index is not regarded
+        as a position inside an atom.
+    \end{itemize}
+    In both settings, states may contain constant symbols that
+    do not occur in $P$.
+    We let $\Pi$ denote the set of all positions.
+\end{definition}
+
+Let $s,t$ be states, and let $\rho \in P$
+and $p \in \Pi$.
+We write \[s \xrightarrow[\rho,p]{} t\] when $\rho$
+can be applied at position $p$ to $s$, yielding $t$,
+in accordance with the specified rewriting or atom
+selection strategy.
+For term rewriting this is an ordinary rewrite step at $p$.
+For logic programming it is an SLD-resolution step at the
+selected atom; under the leftmost selection strategy,
+every selected position must be $1$.
+
+\begin{definition}[Action]
+    An \emph{action} in $P$ is a pair $(\rho,L)$, where
+    $\rho \in P$ and $L\subseteq\Pi$. It has the following semantics:
+    \[
+    s\xrightarrow[(\rho,L)]{}t
+    \quad\Longleftrightarrow\quad
+    \exists p\in L:\ s\xrightarrow[\rho,p]{}t.
+    \]
+    We let $\mathcal{A}_P$ be the set of all actions in $P$.
+    We write $\mathcal{A}_P^*$ for the set of all finite sequences
+    of actions, including the empty sequence, and $\mathcal{A}_P^+$
+    for the set of all non-empty finite sequences of actions.
+\end{definition}
+
+We identify a precise position $p$ with the singleton
+$\{p\}$ when writing actions. The choice of position
+may differ at every occurrence of the same action.
+The rewriting or selection strategy still applies:
+in particular, under leftmost selection only atom
+index $1$ can be chosen, even if $L=\Pi$.
+
+\begin{definition}[Blocks]
+    A \emph{block} is a finite action sequence, \ie
+    an element of $\mathcal{A}_P^*$.
+    For a block $\alpha=\langle a_1,\ldots,a_m\rangle$,
+    define
+    \[
+    \xrightarrow[\alpha]{}
+    \;=\;
+    \xrightarrow[a_1]{}\circ\cdots\circ\xrightarrow[a_m]{},
+    \]
+    where composition executes the left relation first.
+    For the empty sequence, this is the identity relation
+    on states.
+\end{definition}
+
+\begin{definition}[Candidate witness]
+    \label{def:witness}
+    A candidate witness is a quadruple
+    \[(t_0,\stem,\sequence{\mloop_1,\ldots,\mloop_n},q)\]
+    where:
+    \begin{itemize}
+        \item $t_0$ is the \emph{starting state}: a term
+        in term rewriting, or a singleton query in logic
+        programming,
+        \item $\stem\in\mathcal{A}_P^*$ is the possibly
+        empty \emph{stem},
+        \item $\sequence{\mloop_1,\ldots,\mloop_n}$ is
+        the \emph{loop}, with $n\geq1$ and each block
+        $\mloop_i\in\mathcal{A}_P^+$,
+        \item $q\in\Pi\cup\{\varepsilon\}$ is the
+        \emph{loop prefix}.
+        In logic programming, we require $q=\varepsilon$.
+    \end{itemize}
+\end{definition}
+
+We let $q^k$ denote the concatenation of $k$ copies of
+$q$, with $q^0=\varepsilon$.
+%
+In logic programming only the empty loop prefix is used,
+\ie $q=\varepsilon$, with $\varepsilon L=L$ for sets of
+atom indices, and $\varepsilon\cdot\alpha=\alpha$ for every block $\alpha$.
+%
+In term rewriting, for $u\in\Pi$ and $L\subseteq\Pi$, we let
+$uL=\{up\mid p\in L\}$; we extend this operation to blocks:
+\[
+u\cdot\sequence{(\rho_1,L_1),\ldots,(\rho_m,L_m)}
+=\sequence{(\rho_1,uL_1),\ldots,(\rho_m,uL_m)}.
+\]
+
+A candidate witness
+$(t_0,\stem,\langle\mloop_1,\ldots,\mloop_n\rangle,q)$
+specifies a stem $\stem$ followed by successive \emph{phases}.
+A phase traverses the blocks $\mloop_1,\ldots,\mloop_n$
+in order, repeating the first at least once and each
+subsequent block zero or more times. Phases are numbered
+$k\geq0$; in phase $k$, each block $\mloop_i$ is prefixed
+by $q^k$.
+
+% Keep the complete validity definition on page 3.
+\newpage
+\begin{definition}[Validity]
+    A candidate witness
+    $(t_0,\stem,\langle\mloop_1,\ldots,\mloop_n\rangle,q)$
+    is \emph{valid} if there exist states $t_1,t_2,\ldots$
+    such that
+    \[
+    t_0\xrightarrow[\stem]{}t_1,
+    \qquad t_{k+1}\mathrel{\Psi_k}t_{k+2}
+    \quad\text{for every }k\geq0,
+    \]
+    where
+    \[
+    \Psi_k=
+    \bigl(\xrightarrow[q^k\cdot\mloop_1]{}\bigr)^{+}
+    \circ\bigl(\xrightarrow[q^k\cdot\mloop_2]{}\bigr)^{*}
+    \circ\cdots\circ
+    \bigl(\xrightarrow[q^k\cdot\mloop_n]{}\bigr)^{*}.
+    \]
+    The superscript $+$ (resp.\ $*$) denotes one or more
+    (resp.\ zero or more) finite repetitions of a relation under composition.
+\end{definition}
+
+The prefix $q^k$ remains fixed throughout a phase, including every
+repetition of every block.
+Only after that phase does it change to $q^{k+1}$.
+The numbers of repetitions may vary from one phase to the next.
+The stem uses its recorded position sets without prefixing.
+In logic programming, $q=\varepsilon$ ensures that all choices
+remain atom indices in the current query.
+
+Each phase contains at least one execution of the non-empty first
+block, so a valid witness describes an infinite reduction in term rewriting
+or an infinite derivation in logic programming.
+Validity is existential: some choices of positions and repetition counts
+must allow infinitely many phases, but not every permitted choice needs
+to do so. Syntactic well-formedness alone does not establish validity.
+
+\section{Description of the JSON format}\label{sect:format}
+
+\subsection{Version and input identity}
+Version~1 is the first numbered version of the JSON format. Every witness
+for a TRS or a logic program must contain the following two identification fields:
+\begin{itemize}
+\item \texttt{format\_version} is the JSON integer \texttt{1}.
+\item \texttt{input\_sha256} is a JSON string of exactly 64 lowercase
+hexadecimal digits encoding the SHA-256 digest of the original input file.
+\end{itemize}
+The producer hashes the exact bytes supplied to the parser, including any
+comments, byte-order mark and line endings, before decoding or normalization.
+Before interpreting rule or clause identifiers, a version~1 consumer must
+check the version and compare the stated digest with the SHA-256 digest of
+the supplied input. A missing or malformed member, an unsupported version
+or a digest mismatch prevents acceptance under this specification.
+These checks identify the input and format. Semantic validity still requires
+the infinite sequence of phases defined above.
+
+\subsection{Description of candidate witnesses}
+All JSON member names use lowercase \texttt{snake\_case}.
+The quadruples of Def.~\ref{def:witness} are represented by
+the JSON fields \texttt{start}, \texttt{stem}, \texttt{loop},
+and \texttt{loop\_prefix}, together with a
+\texttt{rewriting\_strategy} or \texttt{selection\_strategy}
+field. In logic programming, the \texttt{start} string represents
+the single atom of the starting singleton query.
+Table~\ref{tab:json-fields} summarizes the fields.
+
+\begin{table}[tbp]
+\caption{Fields of a version~1 candidate witness. All fields listed as common
+are required for both term rewrite systems and logic programs.}
+\label{tab:json-fields}
+\centering\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabularx}{\linewidth}{@{}l@{\hspace{1em}}X@{}}
+\toprule
+Field & Meaning and constraints \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Common fields}}\\
+\texttt{format\_version} & JSON integer \texttt{1}.\\
+\texttt{input\_sha256} & SHA-256 digest of the exact input bytes, as a string of 64 lowercase hexadecimal digits.\\
+\texttt{start} & String representing $t_0$: a term for a TRS, or the single atom of the starting query for a logic program.\\
+\texttt{stem} & Array of action strings representing $\stem$; may be empty.\\
+\texttt{loop} & Non-empty array of non-empty arrays of action strings, representing the blocks $\sequence{\mloop_1,\ldots,\mloop_n}$.\\
+\texttt{loop\_prefix} & Precise position string representing $q$; \texttt{root} denotes $\varepsilon$. Must be \texttt{root} for a logic program.\\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Strategy field (one according to the input)}}\\
+\texttt{rewriting\_strategy} & TRS only: strategy string; \texttt{no\_strategy} denotes unrestricted rewriting.\\
+\texttt{selection\_strategy} & Logic program only: strategy string; \texttt{leftmost} selects the first atom.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Rule numbers have prefix \texttt{r}, and dots separate
+successive indices: for example, \texttt{(r2,1.1)}
+specifies rule 2 at position $1.1$. The string
+\texttt{root} denotes $\varepsilon$. Rule identifiers refer to the input program.
+%
+An action string \texttt{(rN,p)} represents the action
+$(\rho_N,\{p\})$, where $\rho_N$ is the $N$-th rule of
+the input program in input-file order, while \texttt{(rN,any)} represents
+the action $(\rho_N,\Pi)$.
+No lists of positions, regular expressions or other
+set expressions are part of this concrete format.
+The \texttt{loop\_prefix} field remains
+a precise position string (\texttt{root} for the empty prefix),
+never \texttt{any}; it must be \texttt{root} in logic programming.
+
+Prefixing is uniform for both kinds of actions. During phase $k$,
+\texttt{any} allows any applicable position in $q^k\Pi$, \ie in term
+rewriting any position inside the subterm at $q^k$, including that
+subterm's root. It does not allow positions outside this subterm.
+With $q=\varepsilon$, it allows any applicable position in the current
+term. With a precise position $p$, the position is exactly $q^kp$.
+
+The string \texttt{no\_strategy} denotes unrestricted term rewriting,
+and \texttt{leftmost} denotes selection of the first atom in logic
+programming. Other strategy values are admissible only if their semantics
+are explicitly specified with the input system or program.
+
+The JSON omits block repetition counts and concrete positions for \texttt{any}.
+Supplying these choices permits finite replay, but validity requires an argument
+for infinitely many phases.
+
+\section{Examples}
+
+The following examples illustrate the use of the JSON format.
+The corresponding input files are available in the
+\texttt{examples} directory of this paper's source code.
+
+Variables are written $x$, $y$, \dots{} in term rewriting
+or $\mathit{Xs}$, $\mathit{Ys}$, \dots{} in logic programming.
+Function and predicate symbols, including constants,
+are printed in sans serif, as in $\fsym(x)$.
+
+For a unary function symbol $\gsym$, a term $t$,
+and a natural number $k$, $\gsym^k(t)$ denotes $k$
+successive applications of $\gsym$ to $t$,
+with $\gsym^0(t)=t$.
+Recall that for a position $q$, $q^k$ denotes the
+concatenation of $k$ copies of  $q$, with
+$q^0=\varepsilon$.
+
+\subsection{Unspecified rewrite positions}\label{ex:any-position}
+Consider the term rewrite system
+consisting of the following rule:
+\begin{align*}
+ 1:\quad &\fsym(x)\rw\gsym(\fsym(x))
+\end{align*}
+Starting from $\fsym(\zero)$, there is an infinite reduction
+\[
+ \fsym(\zero)\xrightarrow[1,\varepsilon]{}\gsym(\fsym(\zero))
+ \xrightarrow[1,1]{}\gsym^2(\fsym(\zero))
+ \xrightarrow[1,1.1]{}\cdots.
+\]
+The witness uses the input file \texttt{examples/any-position.ari}.
+% Keep each JSON encoding together.
+\par\noindent\begin{minipage}{\linewidth}
+{\footnotesize
+\begin{verbatim}
+{
+  "format_version": 1,
+  "input_sha256":
+    "141d01655ead925501fcd855cfae860cc5ea5ff99d88fbc8e15f8158733b168e",
+  "rewriting_strategy": "no_strategy",
+  "start": "f(0)",
+  "stem": [],
+  "loop": [["(r1,any)"]],
+  "loop_prefix": "root"
+}
+\end{verbatim}
+}
+\end{minipage}\par
+At phase $k\geq0$, execute the sole block once, choosing position $1^k$.
+Indeed, the subterm at that position in $\gsym^k(\fsym(\zero))$
+is $\fsym(\zero)$, so the step produces
+$\gsym^{k+1}(\fsym(\zero))$. This proves infinite continuation by
+induction, rather than merely checking finitely many phases.
+Here the prefix is empty, while the positions selected for \texttt{any}
+change. Setting \texttt{loop\_prefix} to \texttt{1} would also describe
+this reduction: at phase $k$, the chosen position belongs to $1^k\Pi$.
+
+% Start this example on a fresh page.
+\newpage
+\subsection{A growing position prefix}\label{ex:loop-trs}
+Consider the term rewrite system
+consisting of the following rules:
+\begin{align*}
+    1:\quad &\fsym(\ssym(\zero),\ssym(\one),x) \rw \gsym(\fsym(x,x,x))\\
+    2:\quad &\hsym \rw \zero\\
+    3:\quad &\hsym \rw \one
+\end{align*}
+
+We have the following infinite reduction:
+\[\begin{aligned}
+    \fsym(\ssym(\hsym), \ssym(\hsym), \ssym(\hsym))
+    %
+    &\xrightarrow[2,1.1]{}
+    \fsym(\ssym(\zero), \ssym(\hsym), \ssym(\hsym)) \\
+    &\xrightarrow[3,2.1]{}
+    \fsym(\ssym(\zero), \ssym(\one), \ssym(\hsym)) \\
+    %
+    &\xrightarrow[1,\varepsilon]{}
+    \gsym(\fsym(\ssym(\hsym), \ssym(\hsym), \ssym(\hsym))) \\
+    &\xrightarrow[2,1.1.1]{}
+    \gsym(\fsym(\ssym(\zero), \ssym(\hsym), \ssym(\hsym))) \\
+    &\xrightarrow[3,1.2.1]{}
+    \gsym(\fsym(\ssym(\zero), \ssym(\one), \ssym(\hsym))) \\
+    %
+    &\xrightarrow[1,1]{}
+    \gsym^2(\fsym(\ssym(\hsym), \ssym(\hsym), \ssym(\hsym))) \\
+    &\xrightarrow[2,1.1.1.1]{}\cdots
+\end{aligned}\]
+Let $t = \fsym(\ssym(\hsym), \ssym(\hsym), \ssym(\hsym))$,
+$p_1=1.1$, $p_2=2.1$ and $p_3=\varepsilon$.
+From $\gsym^k(t)$ to $\gsym^{k+1}(t)$, the rewriting positions
+are $1^k.p_1$, $1^k.p_2$ and $1^k.p_3$.
+At each iteration, the rewriting positions are obtained by
+prefixing those of the preceding iteration with $1$; the relative
+positions inside the active occurrence of $t$ remain unchanged.
+
+The witness uses the input file \texttt{examples/loop-trs.ari}.
+% Keep each JSON encoding together.
+\par\noindent\begin{minipage}{\linewidth}
+{\footnotesize
+\begin{verbatim}
+{
+  "format_version": 1,
+  "input_sha256":
+    "4b90e1821cfadcc8c8cef6d516e3ab940f235b0df93c9d5ba5f0685d29e106f9",
+  "rewriting_strategy": "no_strategy",
+  "start": "f(s(h),s(h),s(h))",
+  "stem": [],
+  "loop": [["(r2,1.1)", "(r3,2.1)", "(r1,root)"]],
+  "loop_prefix": "1"
+}
+\end{verbatim}
+}
+\end{minipage}\par
+Here, each phase executes the sole block exactly once.
+
+\subsection{A logic-programming example}\label{ex:loop-lp}
+Consider the following logic program:
+\begin{verbatim}
+app3(Xs,Ys,Zs,Ts) :- app(Xs,Ys,Us), app(Us,Zs,Ts).
+app([],Ys,Ys).
+app([X|Xs],Ys,[X|Zs]) :- app(Xs,Ys,Zs).
+    \end{verbatim}
+The following infinite left-derivation uses fresh variables $A_1$ and $B_1$:
+\begin{align*}
+    \sequence{\mmmappend([],\mathit{Ys},[],\mathit{Ts})}
+    %
+    \xrightarrow[1,1]{} &
+    \sequence{\mappend([],\mathit{Ys},\mathit{Us}), \mappend(\mathit{Us},[],\mathit{Ts})}
+    %
+    \xrightarrow[2,1]{} &
+    \sequence{\mappend(\mathit{Ys},[],\mathit{Ts})} \\
+    %
+    \xrightarrow[3,1]{} &
+    \sequence{\mappend(A_1,[],B_1)}
+    \xrightarrow[3,1]{}\cdots
+\end{align*}
+The witness uses the input file \texttt{examples/loop-lp.pl}.
+% Keep each JSON encoding together.
+\par\noindent\begin{minipage}{\linewidth}
+{\footnotesize
+\begin{verbatim}
+{
+  "format_version": 1,
+  "input_sha256":
+    "676e7ae7166f344835b8e5350a10f384e75bb055c7496e9f081c6d323c8d9c92",
+  "selection_strategy": "leftmost",
+  "start": "app3([],Ys,[],Ts)",
+  "stem": ["(r1,1)","(r2,1)"],
+  "loop": [["(r3,1)"]],
+  "loop_prefix": "root"
+}
+\end{verbatim}
+}
+\end{minipage}\par
+The loop prefix is $\varepsilon$, as required in logic programming.
+
+\subsection{Increasing block repetition counts}\label{ex:recpair}
+Consider the term rewrite system
+consisting of the following rules:
+\begin{align*}
+    1:\quad &\fsym(x,\ssym^3(y))\rw\fsym(\ssym^2(x),\ssym(y))\\
+    2:\quad &\fsym(x, \ssym^3(\zero))\rw\fsym(\zero, \ssym^7(x))
+\end{align*}
+
+For all naturals $n$, we have the following
+infinite reduction, where all rewrites
+occur at the root position $\varepsilon$:
+\begin{align*}
+    \fsym\big(\zero,
+    \ssym^{2 \times n + 3}(\zero)\big)
+    %
+    \xrightarrow[1,\varepsilon]{n} &
+    \fsym\big(\ssym^{2 \times n}(\zero),
+    \ssym^3(\zero)\big)
+    \xrightarrow[2,\varepsilon]{}
+    \fsym\big(\zero,
+    \ssym^{2 \times (n + 2) + 3}(\zero)\big) \\
+    %
+    \xrightarrow[1,\varepsilon]{n+2} &
+    \fsym\big(\ssym^{2 \times (n + 2)}(\zero),
+    \ssym^3(\zero)\big)
+    \xrightarrow[2,\varepsilon]{}
+    \fsym\big(\zero,
+    \ssym^{2 \times (n + 4) + 3}(\zero)\big) \\
+    \xrightarrow[1,\varepsilon]{n+4} & \cdots
+\end{align*}
+Taking $n=1$ gives the starting term $\fsym(\zero,\ssym^5(\zero))$
+used in the following witness for \texttt{examples/recpair.ari}.
+% Keep each JSON encoding together.
+\par\noindent\begin{minipage}{\linewidth}
+{\footnotesize
+\begin{verbatim}
+{
+  "format_version": 1,
+  "input_sha256":
+    "d704218ae8862537b5bd313d22e8580d216dcca707e8cde6f07e0da52b2b1caf",
+  "rewriting_strategy": "no_strategy",
+  "start": "f(0,s(s(s(s(s(0))))))",
+  "stem": ["(r1,root)"],
+  "loop": [["(r2,root)"], ["(r1,root)"]],
+  "loop_prefix": "root"
+}
+\end{verbatim}
+}
+\end{minipage}\par
+After the stem, number the phases by $k\geq0$.
+At phase $k$, execute the first block once and the second block
+$2k+3$ times. The state at the beginning of this phase is
+$\fsym(\ssym^{4k+2}(\zero),\ssym^3(\zero))$;
+these repetitions yield
+$\fsym(\ssym^{4k+6}(\zero),\ssym^3(\zero))$,
+the starting state of the next phase.
+
+\subsection{Three blocks with a varying repetition count}\label{ex:nonloop}
+Consider the term rewrite system
+consisting of the following rules:
+\begin{align*}
+    1:\quad &\fsym(\mtrue,x,y) \rw \fsym(\mgt(x,y),\plustwo(x),\plusone(y))\\
+    2:\quad &\mgt(\ssym(x),\zero) \rw \mtrue\\
+    3:\quad &\mgt(\zero,x) \rw \mfalse\\
+    4:\quad &\mgt(\ssym(x),\ssym(y)) \rw \mgt(x,y)\\
+    5:\quad &\plusone(x) \rw \ssym(x)\\
+    6:\quad &\plustwo(x) \rw \ssym^2(x)
+\end{align*}
+
+We have the following infinite reduction:
+\begin{align*}
+    \fsym(\mtrue,\ssym(\zero),\zero) \xrightarrow[1,\varepsilon]{} &
+    \fsym(\mgt(\ssym(\zero),\zero),\plustwo(\ssym(\zero)),\plusone(\zero)) \\
+    %
+    \mathop{(\xrightarrow[5,3]{} \circ \xrightarrow[6,2]{})} &
+    \fsym(\mgt(\ssym(\zero),\zero),\ssym^3(\zero),\ssym(\zero)) \\
+    %
+    \xrightarrow[2,1]{} &
+    \fsym(\mtrue,\ssym^3(\zero),\ssym(\zero)) \\
+    %
+    \xrightarrow[1,\varepsilon]{} &
+    \fsym(\mgt(\ssym^3(\zero),\ssym(\zero)),\plustwo(\ssym^3(\zero)),\plusone(\ssym(\zero))) \\
+    %
+    \mathop{(\xrightarrow[5,3]{} \circ \xrightarrow[6,2]{})} &
+    \fsym(\mgt(\ssym^3(\zero),\ssym(\zero)),\ssym^5(\zero),\ssym^2(\zero)) \\
+    %
+    \xrightarrow[4,1]{} &
+    \fsym(\mgt(\ssym^2(\zero),\zero),\ssym^5(\zero),\ssym^2(\zero)) \\
+    %
+    \xrightarrow[2,1]{} &
+    \fsym(\mtrue,\ssym^5(\zero),\ssym^2(\zero)) \\
+    %
+    \xrightarrow[1,\varepsilon]{} & \cdots
+\end{align*}
+The witness uses the input file \texttt{examples/nonloop.ari}.
+% Keep each JSON encoding together.
+\par\noindent\begin{minipage}{\linewidth}
+{\footnotesize
+\begin{verbatim}
+{
+  "format_version": 1,
+  "input_sha256":
+    "12b04ddfa561f70663d132d1b7ef84e3748d23255a24f652dcbdfb933e036d2e",
+  "rewriting_strategy": "no_strategy",
+  "start": "f(true,s(0),0)",
+  "stem": [],
+  "loop": [["(r1,root)", "(r5,3)", "(r6,2)"],
+           ["(r4,1)"], ["(r2,1)"]],
+  "loop_prefix": "root"
+}
+\end{verbatim}
+}
+\end{minipage}\par
+Number the phases by $k\geq0$. At phase $k$, execute
+the three blocks respectively once, $k$ times, and once.
+The state at the beginning of this phase is
+$\fsym(\mtrue,\ssym^{2k+1}(\zero),\ssym^k(\zero))$;
+these repetitions yield
+$\fsym(\mtrue,\ssym^{2k+3}(\zero),\ssym^{k+1}(\zero))$.
+In particular, the second block is skipped at phase $0$.
+
+% Keep the bibliography together on its own page.
+\newpage
+\bibliographystyle{splncs04}
+\bibliography{references}
+
+\end{document}

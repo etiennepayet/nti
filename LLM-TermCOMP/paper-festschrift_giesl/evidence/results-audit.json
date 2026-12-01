@@ -1,0 +1,565 @@
+{
+  "timestamp_utc": "2026-10-23T12:46:56.947558+00:00",
+  "counts": {
+    "proved-nonterminating": 16,
+    "proved-terminating": 13,
+    "unresolved": 57
+  },
+  "snapshot_sha256": "e183103ebea2729a1d4599bf3d00de0e8feb419a837f19e2fa94522ff66fe767",
+  "summary_sha256": "0f3155be2e18323be464a12b01edb999a5b33e3c4633e20bcc4b6935029dea63",
+  "ceta_sha256": "d42289103b388be00b4d38fa15789fd5a3ff247d6c5dff0fd00ff59a512111ab",
+  "scope": "Editorial audit: recount, hash comparison and fresh CeTA checks; no solver search.",
+  "certificates": [
+    {
+      "benchmark": "AProVE_06/div_notTermin.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "81ddfbc4fa08b9934ac22792b20bb53652d62f7e71259e3a5bb7c222b85f869b",
+      "certificate_sha256": "8e1aa3b92136bc29634166f6414ee66cdc0eec29d0423cb1be714e5d5b70a470",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/AProVE_06/div_notTermin/div_notTermin-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/AProVE_06/div_notTermin/div_notTermin-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "AProVE_07/thiemann20.ari",
+      "status": "proved-terminating",
+      "benchmark_sha256": "78cfed62afa7aee0e9bc352fb8a0055a5eecad2b5db9edff33bfbb68af8653b6",
+      "certificate_sha256": "1de3d93e918134d049c8cfab1caac357ee2b312fe00ae0a2e95d657b727bb6eb",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/AProVE_07/thiemann20/thiemann20-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/AProVE_07/thiemann20/thiemann20-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "AProVE_07/thiemann30.ari",
+      "status": "proved-terminating",
+      "benchmark_sha256": "087df5a4cd82810ddce6879b1ea195b5a2650a5d14f233f4015d0b1b77750042",
+      "certificate_sha256": "263fc8f6192df654d7fc8208d807a94a408886a44799807da7c8d247dfb0e18a",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/AProVE_07/thiemann30/thiemann30-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/AProVE_07/thiemann30/thiemann30-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "AProVE_09_Inductive/gcdhard.ari",
+      "status": "proved-terminating",
+      "benchmark_sha256": "5f365fb6a42570a2a4d234e90bde1f14fa6e13e1bb5b38ec5b383c905ee2094a",
+      "certificate_sha256": "33f70d21dc8efad321c404a9c6b01299d25df4d04973795204e0f430753546db",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/AProVE_09_Inductive/gcdhard/gcdhard-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/AProVE_09_Inductive/gcdhard/gcdhard-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "AProVE_10/Zantema06-03-modified.ari",
+      "status": "proved-terminating",
+      "benchmark_sha256": "8abed3fe32f37c1cf061cd0b4f95f4ef26f570789c406ecd7cfc30b049e80fb5",
+      "certificate_sha256": "eb61c9a2f4f798611e004ee1215472bc1b3e0234697b251bdab36ebf82d43c92",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/AProVE_10/Zantema06-03-modified/Zantema06-03-modified-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/AProVE_10/Zantema06-03-modified/Zantema06-03-modified-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "Applicative_05/Ex10Functional.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "bfe239f0a3300b0a4fedbbd3fe730faf12ee9af1d9ef823973856ff55c2033e4",
+      "certificate_sha256": "4db3e31a327982e930ce4b673859e9d6fe1156ce374f6084488c504240a537ef",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Applicative_05/Ex10Functional/Ex10Functional-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/Applicative_05/Ex10Functional/Ex10Functional-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "Beerendonk_07/21.ari",
+      "status": "proved-terminating",
+      "benchmark_sha256": "f69814751a6b6d70f37e2d35ed183879c00da54bf4d88162f0be54cb1e071833",
+      "certificate_sha256": "956ad996c9930fea32a9d23cd6bf61e8c3044882cecae27a5d35821aac695b71",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Beerendonk_07/21/21-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/Beerendonk_07/21/21-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "EEG_IJCAR_12/emmes-nonloop-ex7_3.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "ca6df18acb418e77222758c3a1d5f760702027c4cddcd604f92a70f2ddb626c9",
+      "certificate_sha256": "779f15ea8400f8ac04ee38263de5c72e0c0b5f7899511e70e3b68e8ad6721201",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/EEG_IJCAR_12/emmes-nonloop-ex7_3/emmes-nonloop-ex7_3-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/EEG_IJCAR_12/emmes-nonloop-ex7_3/emmes-nonloop-ex7_3-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "EEG_IJCAR_12/emmes-nonloop-ex7_4.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "61219a7da72adde58c46323adc2f19d5e01ec552a2b2fec5cc58d25338d82a32",
+      "certificate_sha256": "c53f02a8bb442d76f4641eb3ab045e5870cb38f2781a0d98d0b0634397121957",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/EEG_IJCAR_12/emmes-nonloop-ex7_4/emmes-nonloop-ex7_4-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/EEG_IJCAR_12/emmes-nonloop-ex7_4/emmes-nonloop-ex7_4-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "EEG_IJCAR_12/emmes-nonloop-ex7_8.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "e6c136192dfdcb68652f3a962bde72ef652adf5411e25b6fc2c9add1a2c629b3",
+      "certificate_sha256": "8eaab32af37047d09e116ff4064b83c63e5d0368a1a816092c804c397c0654ec",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/EEG_IJCAR_12/emmes-nonloop-ex7_8/emmes-nonloop-ex7_8-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/EEG_IJCAR_12/emmes-nonloop-ex7_8/emmes-nonloop-ex7_8-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "EEG_IJCAR_12/emmes-nonloop-ex7_9.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "3fdccaea53f083acde37e86186682d626aa9781696afd0f82df6d04de493a6c4",
+      "certificate_sha256": "14aac3a6ae095d2353ab4d479270fe5e7dc6959142e13f76e28985698d5d4bc9",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/EEG_IJCAR_12/emmes-nonloop-ex7_9/emmes-nonloop-ex7_9-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/EEG_IJCAR_12/emmes-nonloop-ex7_9/emmes-nonloop-ex7_9-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "EEG_IJCAR_12/velroyen-nonloop-AlternatingIncr_c.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "31469b91322cffcc33ebca6dcd29817ce3ceb5719db3dea51d0ef9e4ab6d163d",
+      "certificate_sha256": "a958b2cc11cfeaffedcbf0a26deeed1f6ec89630f9d486674c0b0588f60974bf",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/EEG_IJCAR_12/velroyen-nonloop-AlternatingIncr_c/velroyen-nonloop-AlternatingIncr_c-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/EEG_IJCAR_12/velroyen-nonloop-AlternatingIncr_c/velroyen-nonloop-AlternatingIncr_c-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "GTSSK07/cade04t.ari",
+      "status": "proved-terminating",
+      "benchmark_sha256": "78189b516e6d35124b36d1543b3649d6a2572b3f3f3465b737d98ee391ffd4ae",
+      "certificate_sha256": "844d7adfef50f3da3ea35f60ea0d93fd791f44cebd561ff7305e13675ea7d789",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/GTSSK07/cade04t/cade04t-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/GTSSK07/cade04t/cade04t-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "GTSSK07/cade08.ari",
+      "status": "proved-terminating",
+      "benchmark_sha256": "85c4f3d31f2a23648d2e306b2e1a0f765906c419d933b428be8caf97dbc8e931",
+      "certificate_sha256": "8a60285073f028f05b7f42d2d1fe2ad4f753cf942e0f5c4dda004bb5a6fc1091",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/GTSSK07/cade08/cade08-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/GTSSK07/cade08/cade08-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "GTSSK07/cade12t.ari",
+      "status": "proved-terminating",
+      "benchmark_sha256": "3ab6767a68d95bb8d937ff51ccc1053e5ca66d3577309b63334414e1c9f83d78",
+      "certificate_sha256": "e44f30729f13ac0a65aa80712d0a6adaf3096741c14d3ec2060abecda466feed",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/GTSSK07/cade12t/cade12t-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/GTSSK07/cade12t/cade12t-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "GTSSK07/cade17.ari",
+      "status": "proved-terminating",
+      "benchmark_sha256": "62dd455819ad676c83df6281d45796ce55c9f8299e4d3c590e3be44fa2431226",
+      "certificate_sha256": "1f89a43e48012dc340df2fc758d734686fedb8536547b84727117b2eeb032c18",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/GTSSK07/cade17/cade17-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/GTSSK07/cade17/cade17-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "Secret_06_TRS/3.ari",
+      "status": "proved-terminating",
+      "benchmark_sha256": "d8eddd21e7313513bd840f5646495f1f0d54a1bbad8bc6c986a3b0216ed10b8e",
+      "certificate_sha256": "e85f0d71d7cd1532895ea2ca661fe5b942e2c1be625e875bfd7ca23e6a8d18d2",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Secret_06_TRS/3/3-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/Secret_06_TRS/3/3-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "Secret_07_TRS/aprove03.ari",
+      "status": "proved-terminating",
+      "benchmark_sha256": "42dd7fad3e6abf6ed11c7fb8b8e78ea84a16d32fc854cf417bddd738ed54ee2e",
+      "certificate_sha256": "cc5d4ba64d23ab940605396c7be3a24f7a77803a5714ffbae6ac11bcc20449f0",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Secret_07_TRS/aprove03/aprove03-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/Secret_07_TRS/aprove03/aprove03-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_complete-noand_FR.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "d342f447348df9861f65cec4f6c0857e909680ec0ec0dfbc12ef7821114c4a2a",
+      "certificate_sha256": "a6158d49dc5437cb0ac1c0b9abe93ce8f97dec2265df27d722d9923b2c7c8169",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_complete-noand_FR/LISTUTILITIES_complete-noand_FR-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/Transformed_CSR_04/LISTUTILITIES_complete-noand_FR/LISTUTILITIES_complete-noand_FR-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_complete-noand_Z.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "b49d284aaf52d1b14e8424684b0b5a7a25a6d0aa74858a99201626f926c7393d",
+      "certificate_sha256": "e14706d35c37d1e49a105df4cd3e3a6533e7efa8253c182b6d1700f7dc018cc7",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_complete-noand_Z/LISTUTILITIES_complete-noand_Z-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/Transformed_CSR_04/LISTUTILITIES_complete-noand_Z/LISTUTILITIES_complete-noand_Z-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_complete_FR.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "75b47947aed3bdeace05165a300bc552a6d3793a64dc252615776b0b8d4ff95f",
+      "certificate_sha256": "e6870b2a56b9dd1678557a91fe78da45a5fc1d66e503f2a55c46474830624475",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_complete_FR/LISTUTILITIES_complete_FR-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/Transformed_CSR_04/LISTUTILITIES_complete_FR/LISTUTILITIES_complete_FR-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_complete_Z.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "39b6a02b3230e3a6c20feccf68ecd1cb567fd531ea349be38b7c5bb436d03a99",
+      "certificate_sha256": "7538a0dfb65c0c2fedc03a7594ba67aecc901db225745f3f65155655042f6a8d",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_complete_Z/LISTUTILITIES_complete_Z-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/Transformed_CSR_04/LISTUTILITIES_complete_Z/LISTUTILITIES_complete_Z-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_nokinds-noand_FR.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "d4d5415b649e7edc07c31947098db04f2e68110d8e8a684e319a78fce4cca920",
+      "certificate_sha256": "fdd502e83726dfe0785a29ab3b982133a6fdf3a321194beee057ca385953e452",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_nokinds-noand_FR/LISTUTILITIES_nokinds-noand_FR-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/Transformed_CSR_04/LISTUTILITIES_nokinds-noand_FR/LISTUTILITIES_nokinds-noand_FR-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_nokinds-noand_Z.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "71dc107095f63c38569e014b96c20159de8ea19fd2c7d9ccc2ec8364e3d2c87c",
+      "certificate_sha256": "8abb0d0d350fae2639edc756d28ed6fbdd04fddd1081bbf4c136e63adee25ee4",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_nokinds-noand_Z/LISTUTILITIES_nokinds-noand_Z-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/Transformed_CSR_04/LISTUTILITIES_nokinds-noand_Z/LISTUTILITIES_nokinds-noand_Z-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_nokinds_FR.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "1b45c24bfdcab2669e9355bc17e67ae71c0f54415d19b8131519351e226937d0",
+      "certificate_sha256": "dc9d5219772757d99452f82b2f285ea00429e87c4e93d548db34d4127e9962cf",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_nokinds_FR/LISTUTILITIES_nokinds_FR-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/Transformed_CSR_04/LISTUTILITIES_nokinds_FR/LISTUTILITIES_nokinds_FR-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_nokinds_Z.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "856f4b2d6d2034791e7b2e5cf574848f6e2ccb8b35b06a1e759f46a12247edd3",
+      "certificate_sha256": "ed7957fc22573defaeb47492348d3315bee1383c899c9a23d0ed38b51de06302",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_nokinds_Z/LISTUTILITIES_nokinds_Z-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/Transformed_CSR_04/LISTUTILITIES_nokinds_Z/LISTUTILITIES_nokinds_Z-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "Transformed_CSR_04/OvConsOS_complete_FR.ari",
+      "status": "proved-nonterminating",
+      "benchmark_sha256": "6dac5ecfe082c54dd2d7245f57a41061fa9a05c863bd4c5b73342442b87415bb",
+      "certificate_sha256": "bcd1a9f83d2b4afd7c9881cce93fcf858a0f069e5474a84d52ebffa7da8ee26e",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Transformed_CSR_04/OvConsOS_complete_FR/OvConsOS_complete_FR-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/Transformed_CSR_04/OvConsOS_complete_FR/OvConsOS_complete_FR-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "Zantema_05/z17.ari",
+      "status": "proved-terminating",
+      "benchmark_sha256": "9c1d2f20d8857e735e5a1ecd69b348c3935dfb7371151d39264915936b78cb8f",
+      "certificate_sha256": "4be12a7dbf62f8d5dc5b6beb3ec72cc74e4f2c0728dc447f0453df1f445f32ec",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Zantema_05/z17/z17-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/Zantema_05/z17/z17-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    },
+    {
+      "benchmark": "Zantema_05/z20.ari",
+      "status": "proved-terminating",
+      "benchmark_sha256": "d2dc15db8d67796f7f91ec1d5fa83d998a2376f6531d98e863fdcfd8eb354ffa",
+      "certificate_sha256": "02dd78443b106dba7ebd0c500078f36c66311e5448bed3181b3f2ca5ede6f7fb",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Zantema_05/z20/z20-certificate.cpf.xml"
+      ],
+      "stdout": "CERTIFIED\n",
+      "stderr": "",
+      "exit_code": 0,
+      "historical_validation": "results/Zantema_05/z20/z20-certificate-validation.log",
+      "input_correspondence": "Historical exact-input check retained; unchanged input and certificate hashes checked anew."
+    }
+  ]
+}

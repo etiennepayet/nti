@@ -1,0 +1,336 @@
+\section{A Nontermination Witness Format}\label{sec:witness}
+We introduce a JSON format for nontermination witnesses. CPF records how
+nontermination is proved; our format describes a reduction independently
+of the proof technique, using rules, positions and repeatable blocks.
+Tools can replay finite portions without parsing an analyzer's explanation
+or a CPF proof. This complements proof certification: finite replay does
+not establish validity, which requires an infinite reduction following the
+schedule. Our format~\cite{witness-spec} draws on \'{A}d\'{a}m et al.'s
+nontermination witnesses for C programs~\cite{adam}.
+
+We begin with a small example to give the intuition behind the format.
+We then describe the JSON fields and define witness validity before examining an export from \nti{}. The format also covers logic programs; we focus here on TRSs.
+
+\subsection{An introductory example}\label{ex:witness-context}
+Consider the following TRS:
+\begin{align*}
+ 1:\quad &\f f(\f{s}(\f{0}),\f{s}(\f{1}),x)\rw\f g(\f f(x,x,x))\\
+ 2:\quad &\f h\rw\f{0}\\
+ 3:\quad &\f h\rw\f{1}
+\end{align*}
+Put $t=\f f(\f{s}(\f h),\f{s}(\f h),\f{s}(\f h))$. The following
+three steps form a loop from $t$ to $\f g(t)$; each arrow records the
+applied rule and its position:
+\[
+ t\xrightarrow[2,\,1.1]{}\f f(\f{s}(\f{0}),\f{s}(\f h),\f{s}(\f h))
+ \xrightarrow[3,\,2.1]{}\f f(\f{s}(\f{0}),\f{s}(\f{1}),\f{s}(\f h))
+ \xrightarrow[1,\,\varepsilon]{}\f g(t).
+\]
+Repeating these three steps in successive phases, each inside the new copy
+of $t$, gives an infinite reduction:
+\[
+ t\rw^{3}\f g(t)\rw^{3}\f g^2(t)\rw^{3}\cdots.
+\]
+In the first phase, the positions are $1.1$, $2.1$, and $\varepsilon$.
+In the next phase, they are $1.1.1$, $1.2.1$, and $1$. Each additional
+phase adds a prefix $1$ to the preceding phase's positions, since the
+copy of $t$ lies beneath one more occurrence of $\f g$.
+
+A finite description of this infinite reduction therefore needs only the
+starting term $t$, the
+block $\langle(2,1.1),(3,2.1),(1,\varepsilon)\rangle$ of rule-position pairs, and the repeated position prefix $1$.
+Each pair specifies an \emph{action}: applying a rule at a given position.
+
+\subsection{Concrete JSON representation}\label{sec:witness-json}
+The witness of Section~\ref{ex:witness-context} can be encoded in JSON as follows:
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\begin{footnotesize}
+\begin{verbatim}
+{
+ "format_version": 1, "input_sha256":
+ "4b90e1821cfadcc8c8cef6d516e3ab940f235b0df93c9d5ba5f0685d29e106f9",
+ "rewriting_strategy": "no_strategy",
+  "start": "f(s(h),s(h),s(h))",
+  "stem": [],
+  "loop": [["(r2,1.1)", "(r3,2.1)", "(r1,root)"]],
+  "loop_prefix": "1"
+}
+\end{verbatim}
+\end{footnotesize}
+\end{minipage}\par\smallskip
+\noindent Here \texttt{start} records the starting term, \texttt{loop} contains the
+three-action block described above, and \texttt{loop\_prefix} records the
+repeated position prefix.
+No preparatory steps are needed: \texttt{stem} is empty;
+Section~\ref{ex:witness-blocks} gives an example with a nonempty \texttt{stem}.
+Rule numbers have prefix \texttt{r}: for example, \texttt{(r2,1.1)}
+specifies rule 2 at position $1.1$. The string \texttt{root} denotes
+$\varepsilon$. Rule identifiers refer to the input TRS. All witnesses in this study use \texttt{no\_strategy},
+meaning unrestricted rewriting.
+See Table~\ref{tab:witness-fields} for all fields.
+
+
+
+An action \texttt{(rN,any)} leaves the rewrite position unspecified.
+In \texttt{stem}, this action allows rule $N$ to apply at any position
+where it is applicable. In \texttt{loop}, the same action allows rule $N$
+to apply only at positions $q^kp$, where $q$ denotes \texttt{loop\_prefix},
+$k$ counts completed phases, and $p$ is any position, including the root.
+Here $q^k$ denotes $k$ concatenated copies of $q$, with $q^0=\varepsilon$.
+The \texttt{loop\_prefix} field must specify a position, not \texttt{any}.
+For example, replacing only the \texttt{loop} field in the witness above by
+\begin{verbatim}
+"loop": [["(r2,any)", "(r3,any)", "(r1,root)"]]
+\end{verbatim}
+leaves the first two rewrite positions unspecified, but they must still
+have the accumulated prefix $q^k$ in phase $k$.
+This variant is valid because the positions used in the reduction of
+Section~\ref{ex:witness-context} remain allowed.
+
+\begin{table}[htbp]
+\caption{JSON fields of a TRS nontermination witness.}\label{tab:witness-fields}
+\centering\small
+\begin{tabular}{>{\raggedright\arraybackslash}p{.35\textwidth}>{\raggedright\arraybackslash}p{.56\textwidth}}
+\toprule Field & Meaning\\\midrule
+\texttt{format\_version} & JSON integer 1.\\
+\texttt{input\_sha256} & SHA-256 hash of the input file (64 lowercase hexadecimal digits).\\
+\mbox{\texttt{rewriting\_strategy}} & \texttt{no\_strategy} means unrestricted rewriting.\\
+\texttt{start} & Starting term, encoded as a string.\\
+\texttt{stem} & Array of action strings, possibly empty.\\
+\texttt{loop} & Nonempty array of blocks; each block is a nonempty array of action strings.\\
+\texttt{loop\_prefix} & Precise position string, accumulated once per completed phase.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Witness semantics}\label{sec:witness-semantics}
+We now give a mathematical semantics to the JSON format and formally define
+witness validity.
+
+Let $\Pi$ denote the set of position strings.
+An \emph{action} $(\rho,L)$ consists of a rule $\rho$ and a set
+$L\subseteq\Pi$ of allowed positions. The rule-position pairs of
+Section~\ref{ex:witness-context} are the special case $L=\{p\}$,
+abbreviated as $(\rho,p)$. In the JSON format, $L=\{p\}$ for a precise
+position, or $L=\Pi$ for \texttt{any}.
+
+For terms $s$ and $t$, an action $(\rho,L)$ has semantics
+\[
+ s\xrightarrow[(\rho,L)]{}t
+ \quad\Longleftrightarrow\quad
+ \exists p\in L:\ s\xrightarrow[\rho,p]{}t
+ \text{ respects the specified rewriting strategy}.
+\]
+
+A \emph{block} is a finite action sequence.
+For a block $\alpha=\langle a_1,\ldots,a_m\rangle$, define
+\[
+ \xrightarrow[\alpha]{}
+ \;=\;
+ \xrightarrow[a_1]{}\circ\cdots\circ\xrightarrow[a_m]{},
+\]
+where composition executes the left relation first. For the empty sequence,
+this is the identity relation on terms.
+
+A \emph{candidate witness} is a quadruple
+\[
+ W=(t_0,\tau,\langle\lambda_1,\ldots,\lambda_n\rangle,q),
+\]
+where $t_0$ is a term, $\tau$ is a possibly empty block, $n\geq1$,
+each $\lambda_i$ is a nonempty block, and $q\in\Pi$.
+These four components correspond to the JSON fields \texttt{start},
+\texttt{stem}, \texttt{loop}, and \texttt{loop\_prefix}, respectively.
+The rewriting strategy is supplied separately.
+These structural conditions alone do not establish validity.
+
+To describe how \texttt{loop\_prefix} shifts action positions between phases,
+we define prefixing as follows.
+For a position $u\in\Pi$ and a set $L\subseteq\Pi$, define $uL=\{up\mid p\in L\}$.
+Here $up$ denotes the concatenation of positions $u$ and $p$; for example,
+prefixing $2.1$ by $1$ gives $1.2.1$.
+The prefixed block $u\cdot\alpha$ replaces each action $(\rho,L)$ in
+$\alpha$ by $(\rho,uL)$.
+
+A candidate witness $W=(t_0,\tau,\langle\lambda_1,\ldots,\lambda_n\rangle,q)$
+specifies a stem $\tau$ followed by successive \emph{phases}.
+Each phase repeats the blocks $\lambda_1,\ldots,\lambda_n$ in order:
+the first at least once, and each subsequent block zero or more times.
+Phases are numbered $k\geq0$.
+In phase $k$, each block $\lambda_i$ is prefixed by $q^k$, giving the relation
+\begin{equation}\label{eq:witness-pass}
+ \Psi_k=
+ \bigl(\xrightarrow[q^k\cdot\lambda_1]{}\bigr)^{+}
+ \circ\bigl(\xrightarrow[q^k\cdot\lambda_2]{}\bigr)^{*}
+ \circ\cdots\circ
+ \bigl(\xrightarrow[q^k\cdot\lambda_n]{}\bigr)^{*}.
+\end{equation}
+We call $W$ \emph{valid} if there are terms $t_1,t_2,\ldots$ satisfying
+\begin{equation}\label{eq:witness-validity}
+ t_0\xrightarrow[\tau]{}t_1,
+ \qquad t_{k+1}\mathrel{\Psi_k}t_{k+2}
+ \quad\text{for every }k\geq0.
+\end{equation}
+Each phase starts at the term reached by the preceding phase. Within a phase, $q^k$ stays
+fixed throughout every repetition of every block; the prefix changes only
+after the entire block sequence has been traversed.
+With $q=\varepsilon$, there is no positional shift between phases.
+The stem is never prefixed.
+
+\begin{proposition}[Elementary soundness]\label{prop:witness-soundness}
+Every valid witness describes an infinite reduction from its starting
+term, under its specified rewriting strategy.
+\end{proposition}
+\begin{proof}
+Each phase consists of finitely many rewrite steps and contains at least one
+step, because the first block is nonempty and is repeated at least once.
+By~\eqref{eq:witness-validity}, the stem and all successive phases form a single
+reduction. Infinitely many nonempty phases therefore yield an infinite
+reduction.\qed
+\end{proof}
+
+The JSON specifies the blocks but not how many times to repeat them in each
+phase, or which allowed positions to choose for actions using \texttt{any}.
+Proving validity requires
+showing that these choices can produce an infinite reduction. We do not
+establish that every nonterminating TRS admits a witness.
+
+\subsection{Example: an increasing number of steps per phase}\label{ex:witness-blocks}
+This example illustrates a nonempty \texttt{stem} and a number of block
+repetitions that increases from phase to phase. Consider the TRS
+\begin{align*}
+ 1:\quad &\f f(x,\f{s}^3(y))\rw\f f(\f{s}^2(x),\f{s}(y))\\
+ 2:\quad &\f f(x,\f{s}^3(\f{0}))\rw\f f(\f{0},\f{s}^7(x))
+\end{align*}
+Starting from $\f f(\f{0},\f{s}^5(\f{0}))$, rule 1 gives the root step
+\begin{equation}\label{eq:witness-initial-step}
+ \f f(\f{0},\f{s}^5(\f{0}))
+ \xrightarrow[1,\varepsilon]{}
+ \f f(\f{s}^2(\f{0}),\f{s}^3(\f{0}))=u_0.
+\end{equation}
+More generally, define $u_k=\f f(\f{s}^{4k+2}(\f{0}),\f{s}^3(\f{0}))$
+for $k\geq0$. Each application of rule 1 removes two successor symbols
+$\f{s}$ from the second argument of $\f f$ and adds two to the first.
+From $u_k$, one application of rule 2 followed by $2k+3$
+applications of rule 1, all at the root, gives
+\[
+ u_k\xrightarrow[2,\varepsilon]{}
+ \f f(\f{0},\f{s}^{4k+9}(\f{0}))
+ \xrightarrow[1,\varepsilon]{\;2k+3\;}
+ u_{k+1}.
+\]
+During these $2k+3$ applications, the number of leading successor symbols
+in the second argument of $\f f$ decreases from $4k+9$ to $3$, so rule 1
+remains applicable before every step.
+This reduction from $u_k$ to $u_{k+1}$ forms one phase and takes $2k+4$ rewrite steps.
+
+The initial step~\eqref{eq:witness-initial-step}, followed by these phases,
+gives an infinite reduction whose sequence of applied rules is
+\[
+ \langle 1,2,\underbrace{1,1,1}_{3},2,
+ \underbrace{1,1,1,1,1}_{5},2,\ldots\rangle.
+\]
+The numbers of steps between successive applications of rule 2 increase
+indefinitely, so this sequence never becomes periodic. This does not
+exclude other infinite reductions or other kinds of witnesses for the same TRS.
+
+This infinite reduction can be represented by the following JSON witness.
+The \texttt{stem} contains the initial step~\eqref{eq:witness-initial-step}.
+The two blocks in \texttt{loop} each contain a single action, using rule 2
+and rule 1, respectively; both actions use position \texttt{root}.
+The field \texttt{loop\_prefix} is \texttt{root} because no position shift
+is needed between phases. In phase $k$, the first block of \texttt{loop}
+is repeated once and the second $2k+3$ times; these counts are justified
+above but are not recorded in the JSON.
+\begin{footnotesize}
+\begin{verbatim}
+{
+ "format_version": 1, "input_sha256":
+ "d704218ae8862537b5bd313d22e8580d216dcca707e8cde6f07e0da52b2b1caf",
+ "rewriting_strategy": "no_strategy",
+  "start": "f(0,s(s(s(s(s(0))))))",
+  "stem": ["(r1,root)"],
+  "loop": [["(r2,root)"], ["(r1,root)"]],
+  "loop_prefix": "root"
+}
+\end{verbatim}
+\end{footnotesize}
+
+\subsection{Witness construction and replay}\label{sec:witness-validation}
+The LLM assistant constructed a JSON witness for each of the 16 systems
+proved nonterminating. The corresponding benchmark directory
+(Section~\ref{sec:cohort}) contains the file \path{<benchmark>-nonterm-witness.json}. For example, the witness for the division TRS of
+Section~\ref{sec:division} has an empty stem, one block encoding the 69-step
+loop, and position prefix \texttt{1}.
+
+On its own initiative and without human coding, the LLM assistant developed
+a Python tool for replaying JSON witnesses. The replay functions are implemented in
+\path{nonterm_witness.py} and used by \path{check_nonterm_witnesses.py}
+to check the study's witnesses. Both are in \path{TRS_Standard/tools/} (Figure~\ref{fig:project-files}).
+The tool accepts constant symbols outside the input TRS signature;
+its naming convention distinguishes them from variables (see the tools' README).
+Before replay, the tool checks the format version, input-file hash,
+JSON structure, rule references, term syntax, and rewriting strategy.
+For actions using \texttt{any}, the file \path{witness-position-choices.json}
+records the concrete positions supplied by the LLM assistant. This file is stored
+in the corresponding benchmark directory (Section~\ref{sec:cohort}). During replay, the tool checks that each chosen
+position respects the accumulated prefix and that the indicated rule applies
+there, then computes the resulting term. These finite checks
+do not establish witness validity: a separate argument must justify infinitely many
+phases.
+
+For the eight \bench{Transformed_CSR_04/LISTUTILITIES} inputs in
+Table~\ref{tab:constructed}, the JSON witnesses describe reductions using
+the input rules; six use \texttt{any}. The accompanying \LaTeX{} documents
+contain two distinct parts: a transcription of the CPF proof and a supplement
+justifying the JSON witness's positions and block repetitions for infinitely
+many phases. The supplement is not part of the CPF proof and is not certified
+by \ceta{}. By contrast, the CPF proofs establish nontermination by exhibiting,
+for each input TRS, a subsystem and a nonempty regular language closed
+under rewriting by that subsystem and containing no normal forms for it~\cite{automata-nonterm}.
+This proves that an infinite reduction exists, but does not by itself validate
+the particular reduction described by the JSON witness. For example, the
+supplement for \texttt{LISTUTILITIES\_complete\_Z} uses rule 115 of the input
+TRS, which is absent from the subsystem used in its CPF proof.
+
+\nti{} can export nontermination witnesses in JSON in some cases.
+For example, it exported the following witness for
+\bench{EEG_IJCAR_12/emmes-nonloop-ex7_4}.
+Using the notation of Section~\ref{sec:nonloop-family}, the exported witness starts at
+$\f f(\f{true},L_0)$, whereas the witness constructed by the LLM assistant starts at
+$\f f(\f{true},L_1)$.
+{\footnotesize
+\begin{verbatim}
+{"format_version": 1, "input_sha256":
+ "61219a7da72adde58c46323adc2f19d5e01ec552a2b2fec5cc58d25338d82a32",
+ "rewriting_strategy":"no_strategy", "start":"f(true,nil)",
+ "stem":[], "loop_prefix":"root", "loop":[
+ ["(r1,root)","(r3,1.2)","(r7,1)"], ["(r3,1.1)","(r3,1.2)","(r7,1)"],
+ ["(r2,1.1)","(r2,1.2)","(r4,1)","(r8,2)","(r12,2.1)",
+  "(r8,2.1)","(r11,2.1.1.1)","(r11,2.1.1)","(r9,2.1)",
+  "(r10,2)","(r9,2)"]]}
+\end{verbatim}
+}
+The replay tool read the JSON file exported by \nti{} without conversion.
+
+To replay this exported witness, the LLM assistant supplied repetition counts $(1,m,1)$ for phase $m$;
+these are not recorded in the JSON. The tool checked 16,250 steps against the input TRS over phases $m=0,\ldots,99$. The first block starts the phase and cancels one
+successor in the equality test. Each repetition of the second block applies
+one length rule to each list and cancels another successor. The third block
+finishes the test and prepends $\f a$ to the list.
+Each phase takes $3+3m+11=3m+14$ steps, skipping the second block for $m=0$.
+
+Unlike the reduction in Section~\ref{sec:nonloop-family}, this one
+interleaves length evaluation and successor cancellation. It nevertheless
+takes $\f f(\f{true},L_m)$ to $\f f(\f{true},L_{m+1})$ for every $m\geq0$,
+which justifies infinitely many phases. The CPF discussed in that section
+uses pattern rules to prove nontermination. The witness \path{nti-ex7_4.json} exported by \nti{} and its replay script
+(\path{replay_nti_ex7_4.py}) are in the article's \path{evidence/} directory;
+the script uses functions from \path{TRS_Standard/tools/}.
+An independent tool can thus replay the JSON witness without parsing
+\nti{}'s textual explanation or a CPF proof tree.
+
+
+Optional fields could specify repetition counts as affine functions of the
+phase index and concrete position choices. This would facilitate replay
+and symbolic validation, but would not by itself establish validity for
+infinitely many phases.

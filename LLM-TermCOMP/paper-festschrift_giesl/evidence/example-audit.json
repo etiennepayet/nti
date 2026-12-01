@@ -1,0 +1,10 @@
+{
+  "scope": "Independent replay of the helper table in results/AProVE_06/div_notTermin/div_notTermin-certificate.tex against original ARI rules",
+  "helper_lengths": [
+    26,
+    18
+  ],
+  "loop_length": 69,
+  "conclusion": "T ->^69 s(T)",
+  "all_checks_passed": true
+}

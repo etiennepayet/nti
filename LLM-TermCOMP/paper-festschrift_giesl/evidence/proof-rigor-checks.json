@@ -1,0 +1,127 @@
+{
+  "timestamp_utc": "2026-10-25T08:19:37.492897+00:00",
+  "scope": "Targeted proof review; not an update of the frozen experimental cohort",
+  "ceta_version": "3.9",
+  "ceta_sha256": "d42289103b388be00b4d38fa15789fd5a3ff247d6c5dff0fd00ff59a512111ab",
+  "certificates": [
+    {
+      "benchmark": "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/TPDP-TRS_Standard/AProVE_09_Inductive/gcdhard.ari",
+      "input_sha256": "5f365fb6a42570a2a4d234e90bde1f14fa6e13e1bb5b38ec5b383c905ee2094a",
+      "certificate": "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/AProVE_09_Inductive/gcdhard/gcdhard-certificate.cpf.xml",
+      "certificate_sha256": "33f70d21dc8efad321c404a9c6b01299d25df4d04973795204e0f430753546db",
+      "rule_count": 13,
+      "input_check": "All original rules in order, modulo alpha-renaming; symbol arities; no strategy/start restriction",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/AProVE_09_Inductive/gcdhard/gcdhard-certificate.cpf.xml"
+      ],
+      "exit_code": 0,
+      "stdout": "CERTIFIED\n",
+      "stderr": ""
+    },
+    {
+      "benchmark": "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/TPDP-TRS_Standard/AProVE_06/div_notTermin.ari",
+      "input_sha256": "81ddfbc4fa08b9934ac22792b20bb53652d62f7e71259e3a5bb7c222b85f869b",
+      "certificate": "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/AProVE_06/div_notTermin/div_notTermin-certificate.cpf.xml",
+      "certificate_sha256": "8e1aa3b92136bc29634166f6414ee66cdc0eec29d0423cb1be714e5d5b70a470",
+      "rule_count": 18,
+      "input_check": "All original rules in order, modulo alpha-renaming; symbol arities; no strategy/start restriction",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/AProVE_06/div_notTermin/div_notTermin-certificate.cpf.xml"
+      ],
+      "exit_code": 0,
+      "stdout": "CERTIFIED\n",
+      "stderr": ""
+    },
+    {
+      "benchmark": "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/TPDP-TRS_Standard/EEG_IJCAR_12/emmes-nonloop-ex7_4.ari",
+      "input_sha256": "61219a7da72adde58c46323adc2f19d5e01ec552a2b2fec5cc58d25338d82a32",
+      "certificate": "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/EEG_IJCAR_12/emmes-nonloop-ex7_4/emmes-nonloop-ex7_4-certificate.cpf.xml",
+      "certificate_sha256": "c53f02a8bb442d76f4641eb3ab045e5870cb38f2781a0d98d0b0634397121957",
+      "rule_count": 12,
+      "input_check": "All original rules in order, modulo alpha-renaming; symbol arities; no strategy/start restriction",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "NO",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/EEG_IJCAR_12/emmes-nonloop-ex7_4/emmes-nonloop-ex7_4-certificate.cpf.xml"
+      ],
+      "exit_code": 0,
+      "stdout": "CERTIFIED\n",
+      "stderr": ""
+    }
+  ],
+  "negative_controls": [
+    {
+      "certificate": "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/session-2026-10-19-gcdhard-main/gcdhard-ignore-second-argument-negative-control.cpf.xml",
+      "sha256": "29271ba7f5ad224c22be8c13091c3ccabbec1f7839f1e60cc7078e05acbe32f4",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/session-2026-10-19-gcdhard-main/gcdhard-ignore-second-argument-negative-control.cpf.xml"
+      ],
+      "exit_code": 1,
+      "stdout": "REJECTED\n",
+      "stderr": "1: error below the switch to innermost\n1.1: error below switch to dependency pairs\n1.1.1: error below the dependency graph processor\n1.1.1.1: error below the usable rules processor\n1.1.1.1.1: error when applying the mono reduction pair processor with usable repl. map to remove from the DP problem\npairs:\n\ngcd#(s(x), s(y)) -> gcd#(mod(s(x), s(y)), mod(s(y), s(x)))\nrules:\n\nif(true, x, y) -> x\nif(false, x, y) -> mod(minus(x, y), y)\nlt(x, 0) -> false\nlt(0, s(x)) -> true\nlt(s(x), s(y)) -> lt(x, y)\nminus(0, x) -> 0\nminus(s(x), 0) -> s(x)\nminus(s(x), s(y)) -> minus(x, y)\nmod(x, 0) -> 0\nmod(x, s(y)) -> if(lt(x, s(y)), x, s(y))\nQ-component:\ngcd(x, 0)\ngcd(0, s(y))\ngcd(s(x), s(y))\nif(true, x, y)\nif(false, x, y)\nlt(x, 0)\nlt(0, s(x))\nlt(s(x), s(y))\nminus(0, x)\nminus(s(x), 0)\nminus(s(x), s(y))\nmod(x, 0)\nmod(x, s(y))\n(minimal)\n(normal form substitutions)\n the pairs\n\n\n and the rules\nminus(s(x), s(y)) -> minus(x, y)\n\ncould not apply the reduction pair processor with usable repl. maps and the following\npolynomial interpretation over polynomial interpretation\nPol(minus(x_1, x_2)) = x_1\nPol(0) = 0\nPol(s(x_1)) = 1 + x_1\nPol(mod(x_1, x_2)) = x_1\nPol(if(x_1, x_2, x_3)) = x_2\nPol(lt(x_1, x_2)) = 0\nPol(true) = 0\nPol(false) = 0\nPol(gcd(x_1, x_2)) = 0\nPol(gcd#(x_1, x_2)) = x_1\nerror in monotonicity: strict order for (gcd#, 2) ensures monotonicity in positions [1]\nbut usable replacement map is [1, 2]\nthe computed usable replacement map (innermost URM wrt. specific rules) is\nmu((mod, 2)) = [1]\nmu((gcd#, 2)) = [1, 2]\nand mu(f) = {} for all other symbols f\n"
+    },
+    {
+      "certificate": "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/session-2026-10-19-gcdhard-main/gcdhard-without-ih-negative-control.cpf.xml",
+      "sha256": "becfea9a5e64ebde91832e10758ef1f252de97677be0f687097e9141881df192",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/session-2026-10-19-gcdhard-main/gcdhard-without-ih-negative-control.cpf.xml"
+      ],
+      "exit_code": 1,
+      "stdout": "REJECTED\n",
+      "stderr": "1: error below the switch to innermost\n1.1: error below switch to dependency pairs\n1.1.1: error below the dependency graph processor\n1.1.1.1: error below the usable rules processor\n1.1.1.1.1: error below the mono reduction pair processor\n1.1.1.1.1.1: error when applying the generic reduction pair processor to the DP problem\npairs:\n\ngcd#(s(x), s(y)) -> gcd#(mod(s(x), s(y)), mod(s(y), s(x)))\nrules:\n\nif(true, x, y) -> x\nif(false, x, y) -> mod(minus(x, y), y)\nlt(x, 0) -> false\nlt(0, s(x)) -> true\nlt(s(x), s(y)) -> lt(x, y)\nminus(0, x) -> 0\nminus(s(x), 0) -> s(x)\nmod(x, 0) -> 0\nmod(x, s(y)) -> if(lt(x, s(y)), x, s(y))\nQ-component:\ngcd(x, 0)\ngcd(0, s(y))\ngcd(s(x), s(y))\nif(true, x, y)\nif(false, x, y)\nlt(x, 0)\nlt(0, s(x))\nlt(s(x), s(y))\nminus(0, x)\nminus(s(x), 0)\nminus(s(x), s(y))\nmod(x, 0)\nmod(x, s(y))\n(minimal)\n(normal form substitutions)\ncould not apply the bounded increase processor with the following\npolynomial interpretation\nPol(minus/2) = 0\nPol(0/0) = 0\nPol(s/1) = 0\nPol(mod/2) = 0\nPol(if/3) = 0\nPol(lt/2) = 0\nPol(true/0) = 0\nPol(false/0) = 0\nPol(gcd/2) = 0\nPol(gcd#/2) = 0\nPol(c/0) = 0\nproblem when simplifying conditional constraints\nproblem in final constraint: it is neither a condition nor an implification of two conditions, but it is\n(phaseFresh48 = phaseFresh48 and lt(phaseFresh47, phaseFresh48) = true and lt(phaseFresh48, phaseFresh47) = true and (lt(phaseFresh48, phaseFresh47) = true and lt(phaseFresh47, phaseFresh48) = true => gcd#(s(phaseFresh47), s(phaseFresh48)) > gcd#(mod(s(phaseFresh47), s(phaseFresh48)), mod(s(phaseFresh48), s(phaseFresh47)))) => gcd#(s(s(phaseFresh47)), s(s(phaseFresh48))) > gcd#(mod(s(s(phaseFresh47)), s(s(phaseFresh48))), mod(s(s(phaseFresh48)), s(s(phaseFresh47)))))\n"
+    },
+    {
+      "certificate": "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/session-2026-10-19-gcdhard-main/gcdhard-without-subtraction-removal-negative-control.cpf.xml",
+      "sha256": "464e6572633d6841a8d256eeb947effd6a9e30b8efc752379844ed94719733be",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/session-2026-10-19-gcdhard-main/gcdhard-without-subtraction-removal-negative-control.cpf.xml"
+      ],
+      "exit_code": 1,
+      "stdout": "REJECTED\n",
+      "stderr": "1: error below the switch to innermost\n1.1: error below switch to dependency pairs\n1.1.1: error below the dependency graph processor\n1.1.1.1: error below the usable rules processor\n1.1.1.1.1: error when applying the generic reduction pair processor to the DP problem\npairs:\n\ngcd#(s(x), s(y)) -> gcd#(mod(s(x), s(y)), mod(s(y), s(x)))\nrules:\n\nif(true, x, y) -> x\nif(false, x, y) -> mod(minus(x, y), y)\nlt(x, 0) -> false\nlt(0, s(x)) -> true\nlt(s(x), s(y)) -> lt(x, y)\nminus(0, x) -> 0\nminus(s(x), 0) -> s(x)\nminus(s(x), s(y)) -> minus(x, y)\nmod(x, 0) -> 0\nmod(x, s(y)) -> if(lt(x, s(y)), x, s(y))\nQ-component:\ngcd(x, 0)\ngcd(0, s(y))\ngcd(s(x), s(y))\nif(true, x, y)\nif(false, x, y)\nlt(x, 0)\nlt(0, s(x))\nlt(s(x), s(y))\nminus(0, x)\nminus(s(x), 0)\nminus(s(x), s(y))\nmod(x, 0)\nmod(x, s(y))\n(minimal)\n(normal form substitutions)\ncould not apply the bounded increase processor with the following\npolynomial interpretation\nPol(minus/2) = 0\nPol(0/0) = 0\nPol(s/1) = 0\nPol(mod/2) = 0\nPol(if/3) = 0\nPol(lt/2) = 0\nPol(true/0) = 0\nPol(false/0) = 0\nPol(gcd/2) = 0\nPol(gcd#/2) = 0\nPol(c/0) = 0\nproblem when simplifying conditional constraints\nproblem in Induction rule with rewrite condition minus(phaseFresh67, phaseFresh68) = s(v) to switch from\n(minus(phaseFresh67, phaseFresh68) = s(v) and s(phaseFresh61) = phaseFresh68 and s(phaseFresh55) = phaseFresh67 and lt(s(v), s(phaseFresh61)) = true and lt(phaseFresh55, phaseFresh61) = false and lt(phaseFresh61, phaseFresh55) = true => gcd#(s(phaseFresh61), s(phaseFresh55)) > gcd#(mod(s(phaseFresh61), s(phaseFresh55)), mod(s(phaseFresh55), s(phaseFresh61))))\nto\n(0 = s(v) and s(phaseFresh61) = phaseFresh69 and s(phaseFresh55) = 0 and lt(s(v), s(phaseFresh61)) = true and lt(phaseFresh55, phaseFresh61) = false and lt(phaseFresh61, phaseFresh55) = true => gcd#(s(phaseFresh61), s(phaseFresh55)) > gcd#(mod(s(phaseFresh61), s(phaseFresh55)), mod(s(phaseFresh55), s(phaseFresh61))))\n(s(phaseFresh70) = s(v) and s(phaseFresh61) = 0 and s(phaseFresh55) = s(phaseFresh70) and lt(s(v), s(phaseFresh61)) = true and lt(phaseFresh55, phaseFresh61) = false and lt(phaseFresh61, phaseFresh55) = true => gcd#(s(phaseFresh61), s(phaseFresh55)) > gcd#(mod(s(phaseFresh61), s(phaseFresh55)), mod(s(phaseFresh55), s(phaseFresh61))))\ncould not find variable renamed version of rule minus(s(x), s(y)) -> minus(x, y)\n"
+    },
+    {
+      "certificate": "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/session-2026-10-19-gcdhard-main/gcdhard-without-switch-negative-control.cpf.xml",
+      "sha256": "cda8a86f39e948e8bcf2367add1edec2ef5a2b1c6bd3acd667bb42226b0019aa",
+      "command": [
+        "/private/tmp/termcomp-ceta-3.9",
+        "--property",
+        "SN",
+        "--answer",
+        "YES",
+        "/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/session-2026-10-19-gcdhard-main/gcdhard-without-switch-negative-control.cpf.xml"
+      ],
+      "exit_code": 1,
+      "stdout": "REJECTED\n",
+      "stderr": "1: error below switch to dependency pairs\n1.1: error below the dependency graph processor\n1.1.1: error when applying the usable rules processor to restrict the DP problem\npairs:\n\ngcd#(s(x), s(y)) -> gcd#(mod(s(x), s(y)), mod(s(y), s(x)))\nrules:\n\ngcd(x, 0) -> x\ngcd(0, s(y)) -> s(y)\ngcd(s(x), s(y)) -> gcd(mod(s(x), s(y)), mod(s(y), s(x)))\nif(true, x, y) -> x\nif(false, x, y) -> mod(minus(x, y), y)\nlt(x, 0) -> false\nlt(0, s(x)) -> true\nlt(s(x), s(y)) -> lt(x, y)\nminus(0, x) -> 0\nminus(s(x), 0) -> s(x)\nminus(s(x), s(y)) -> minus(x, y)\nmod(x, 0) -> 0\nmod(x, s(y)) -> if(lt(x, s(y)), x, s(y))\n\n(minimal)\nto the usable rules\nminus(0, x) -> 0\nminus(s(x), 0) -> s(x)\nminus(s(x), s(y)) -> minus(x, y)\nmod(x, 0) -> 0\nmod(x, s(y)) -> if(lt(x, s(y)), x, s(y))\nif(true, x, y) -> x\nif(false, x, y) -> mod(minus(x, y), y)\nlt(x, 0) -> false\nlt(0, s(x)) -> true\nlt(s(x), s(y)) -> lt(x, y)\n\ninnermost rewriting required\n"
+    }
+  ]
+}

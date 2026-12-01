@@ -1,0 +1,71 @@
+{
+  "ex7_4_checks": [
+    {
+      "m": 0,
+      "steps": 14,
+      "endpoint_correct": true
+    },
+    {
+      "m": 1,
+      "steps": 17,
+      "endpoint_correct": true
+    },
+    {
+      "m": 2,
+      "steps": 20,
+      "endpoint_correct": true
+    },
+    {
+      "m": 3,
+      "steps": 23,
+      "endpoint_correct": true
+    },
+    {
+      "m": 4,
+      "steps": 26,
+      "endpoint_correct": true
+    },
+    {
+      "m": 5,
+      "steps": 29,
+      "endpoint_correct": true
+    },
+    {
+      "m": 6,
+      "steps": 32,
+      "endpoint_correct": true
+    },
+    {
+      "m": 7,
+      "steps": 35,
+      "endpoint_correct": true
+    },
+    {
+      "m": 8,
+      "steps": 38,
+      "endpoint_correct": true
+    },
+    {
+      "m": 9,
+      "steps": 41,
+      "endpoint_correct": true
+    },
+    {
+      "m": 10,
+      "steps": 44,
+      "endpoint_correct": true
+    },
+    {
+      "m": 11,
+      "steps": 47,
+      "endpoint_correct": true
+    },
+    {
+      "m": 12,
+      "steps": 50,
+      "endpoint_correct": true
+    }
+  ],
+  "citation_groups_sorted": true,
+  "scope": "Finite checks including empty-list phase; universal argument remains the induction in the article."
+}

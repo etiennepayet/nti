@@ -1,0 +1,1012 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx}
+\usepackage{mathtools,float,placeins}
+\usepackage{graphicx}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\pdfstringdefDisableCommands{\def\\{ }}
+\newcommand{\ie}{\textit{i.e.}, }
+\newcommand{\eg}{\textit{e.g.}}
+\newcommand{\f}[1]{\mathsf{#1}}
+\newcommand{\SN}{\mathsf{SN}}
+\newcommand{\ceta}{\textsf{CeTA}}
+\newcommand{\aprove}{\textsf{AProVE}}
+\newcommand{\nti}{\textsf{NTI}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\rw}{\mathrel{\to}}
+\newcommand{\rws}{\mathrel{\to^{*}}}
+\newcommand{\rwp}{\mathrel{\to^{+}}}
+\newcommand{\bench}[1]{{\small\nolinkurl{#1}}}
+\setlength{\emergencystretch}{1.5em}
+\begin{document}
+\title{LLM-Driven Termination and Nontermination Proof Construction for Term Rewrite Systems}
+\titlerunning{LLM-Driven Termination and Nontermination Proof Construction}
+\author{\'{E}tienne Payet\inst{1}\orcidID{0000-0002-3519-025X} \and
+Fred~Mesnard\inst{1} \and
+Fausto~Spoto\inst{2}\orcidID{0000-0003-2973-0384}}
+\authorrunning{\'{E}. Payet, F. Mesnard, and F. Spoto}
+\institute{LIM, Universit\'{e} de La R\'{e}union, France\\
+\email{etienne.payet@univ-reunion.fr, frederic.mesnard@univ-reunion.fr}
+\and
+Department of Computer Science, University of Verona, Italy\\
+\email{fausto.spoto@univr.it}}
+\maketitle
+\begin{abstract}
+We investigated 86 first-order term rewrite systems (TRSs) for which a
+snapshot of the International Termination Competition (TermCOMP) records
+no decisive answer. For these systems, we asked a large language model (LLM) to establish
+termination or nontermination and construct certificates for its results.
+We instructed the LLM to use \ceta{} for validation.
+\ceta{} accepted proofs for 13 terminating and 16 nonterminating systems.
+All 29 proofs use established criteria. In each case, we checked that the
+encoded TRS matched the selected input.
+Our first contribution is this documented case study, including the accepted certificates, their \LaTeX{} transcriptions, and records of unsuccessful attempts. Our second contribution is a JSON (JavaScript Object Notation) format for nontermination witnesses.
+Its repeatable blocks describe infinite sequences of rewrite steps.
+\keywords{Term rewriting \and Termination \and Nontermination \and
+Large language models \and Proof certification \and Dependency pairs}
+\end{abstract}
+
+\section{Introduction}
+When automated termination and nontermination analyzers return no decisive
+answer for a TRS, can an LLM construct a proof that an independent
+checker accepts? To investigate this question, we selected 86 TRSs from a
+\mbox{TermCOMP}\footnote{Annual
+International Termination Competition:\newline
+\mbox{\url{https://termination-portal.org/wiki/Termination_Competition}}.} 2026 results snapshot.
+Based on project-wide instructions, \mbox{ChatGPT} with \mbox{GPT-6 Astra}
+drove proof search and certificate construction. During the search, the assistant used two analyzers
+on its own initiative: \nti{}~\cite{nti-paper} for nontermination and
+\aprove{}~\cite{aprove-paper} for termination and nontermination. We instructed
+the assistant to use \ceta{}~\cite{ceta} for validation. By 23 October 2026,
+\ceta{} had accepted certificates for 13 terminating and 16 nonterminating inputs.
+
+Each certificate accepted by \ceta{} records the input TRS and its proof in the
+\emph{Certification Problem Format}\footnote{CPF schema and examples: \url{https://isafor-ceta.uibk.ac.at/input.php}.} (CPF)~\cite{cpf}, which uses Extensible Markup Language (XML). At our request, the LLM explained the proof encoded in each accepted certificate
+in a standalone \LaTeX{} document.
+For each result, we checked that the input encoded in CPF matched the selected
+TRS and reviewed the transcription against the CPF proof.
+
+This paper makes two contributions.
+\begin{enumerate}
+\item \emph{A documented TRS case study with 29 certified results.}
+For each certified result, we provide the certificate and a readable explanation
+of the proof. We document how 28 certificates were constructed or adapted
+and one existing certificate was reused unchanged. We also analyze progress
+on the 57 unresolved inputs. We do not claim that the 29 certified results are new or that the accompanying
+certificates are the first available for these systems.
+\item \emph{A JSON format for nontermination witnesses with explicit \mbox{semantics}.}
+We describe rewrite schedules using rules, positions and repeatable blocks,
+and define when an infinite sequence of rewrite steps follows such a schedule.
+We supply witnesses for all 16 nontermination results and demonstrate that
+a separate tool can read and replay a JSON witness exported by \nti{}. Some \LaTeX{} documents include supplementary arguments justifying the JSON witnesses.
+We reviewed these arguments and found them correct.
+\ceta{} does not check them, and the certified nontermination results do not depend on them.
+\end{enumerate}
+
+The LLM discovered no new termination or nontermination criterion in this study.
+The termination proofs use dependency-pair techniques~\cite{arts-giesl}
+and size-change termination~\cite{size-change}.
+The nontermination proofs use loops (whose definition is recalled in Section~\ref{sec:unrestricted}),
+pattern rules~\cite{emmes}, and tree automata~\cite{automata-nonterm}.
+The contributions concern concrete proof artifacts and the witness format.
+The records do not separate human, model, and tool effects.
+
+LLM-assisted termination analysis already combines generated arguments
+with formal checking~\cite{lift,loopy,medley}. Our experimental approach draws on the study of the P-99 Prolog
+exercises by Mesnard et al.~\cite{p99}, and our witness format draws on
+the work of \'{A}d\'{a}m et al.~\cite{adam}.
+The \texttt{nti} repository\footnote{\mbox{\url{https://github.com/etiennepayet/nti}}.}
+hosts the source of \nti{}. Its \mbox{\texttt{LLM-TermCOMP/}}
+directory and reproduction archive provide this article, the code, and the artifacts.
+The \texttt{README.md} file in that directory explains how to download the reproduction archive
+and check the artifacts.
+
+The rest of the paper is organized as follows.
+Section~\ref{sec:problem} describes the experimental setup and the checks
+used to accept a proof. Section~\ref{sec:results} presents the results, and
+Section~\ref{sec:proof-examples} illustrates them with three proofs.
+Section~\ref{sec:witness} introduces the JSON witness format.
+Section~\ref{sec:limits} discusses the unresolved cases and the limitations
+of the study. Section~\ref{sec:related} relates the two contributions to
+prior work, and Section~\ref{sec:conclusion} concludes.
+
+\clearpage
+\paragraph{A personal note.}
+Étienne Payet remembers with gratitude how readily \mbox{Jürgen Giesl} agreed to review
+his habilitation thesis and to serve on the jury at the Université de La Réunion
+(see Appendix~\ref{app:shared-moment}).
+Several of the termination proofs in this paper build on the dependency-pair
+method that Jürgen developed with Thomas Arts~\cite{arts-giesl} and on proof
+data produced by \aprove{}. We warmly dedicate this paper
+to Jürgen on his sixtieth birthday.
+
+\section{Experimental Setup and Proof Checking}\label{sec:problem}
+This section presents the rewriting setting, the selected benchmarks, the proof
+acceptance criterion, and the LLM-driven workflow.
+
+\subsection{Unrestricted rewriting}\label{sec:unrestricted}
+We refer to~\cite{baader-nipkow} for the basics of term rewriting.
+We recall below some notions and notation used in the paper.
+
+All terms considered here are finite and built from function symbols and
+variables. A first-order \emph{term rewrite system} (TRS) $R$ is a finite set of
+rules $\ell\rw r$, where $\ell$ and $r$ are terms, $\ell$ is not a variable,
+and every variable in $r$ occurs in $\ell$.
+In the examples, function symbols, including constants, are printed in
+sans serif, as in $\f{s}(x)$ and $\f{nil}$, and variables are usually written
+$x$, $y$, $z$, $xs$, or $ys$. For a unary function symbol $\f{s}$, a term $t$,
+and a natural number $m$,
+$\f{s}^m(t)$ denotes $m$ successive applications of $\f{s}$ to $t$,
+with $\f{s}^0(t)=t$.
+\emph{Positions} in a term are finite strings of positive integers indicating successive
+argument indices; the empty string $\varepsilon$ denotes the root position.
+In examples, indices are separated by dots: $1.2$ denotes the second
+argument of the first argument.
+
+For a rule $\rho:\ell\rw r$ in $R$, a substitution $\sigma$, and a
+context $C$ whose hole is at position $p$, a \emph{rewrite step} has the form
+\[
+ C[\ell\sigma]\xrightarrow[\rho,p]{}C[r\sigma].
+\]
+We omit $p$ when the position is irrelevant or clear from context, and
+write $\rw_R$ when the particular rule and position need not be specified.
+Rewriting may occur at any position.
+A term is in \emph{$R$-normal form} (or \emph{normal form} when $R$ is clear
+from context) if no rewrite step using $R$ can be applied to it.
+A \emph{reduction} is a finite or infinite sequence of rewrite steps in which each step starts from the term produced by the preceding step, if any. \emph{Termination} means that no infinite
+reduction exists. \emph{Nontermination} means that such a reduction exists.
+We write $\rw_R^*$ for zero or more rewrite steps, $\rw_R^+$ for one or more,
+and $\rw_R^m$ for exactly $m$. We omit $R$ when the system
+is clear from context.
+
+A \emph{loop} is a reduction $t\rw_R^+ C[t\sigma]$. Since rewriting is
+closed under contexts and substitutions, the same steps can be repeated
+inside $C$ on $t\sigma$, and so on indefinitely. Some nonterminating TRSs
+admit no loop. Pattern rules~\cite{emmes} and tree automata~\cite{automata-nonterm}
+can establish nontermination in such cases.
+
+We consider untyped terms. For example, in an untyped TRS defining a gcd function,
+the arguments of a gcd call need not be numerals. Proving termination only for calls on pairs of numerals
+therefore does not establish termination of the whole TRS.
+Likewise, when function application is encoded by a first-order symbol, its
+arguments may be arbitrary terms. If a proof restricts the inputs, uses only
+innermost steps, or considers only some of the rules, it must also justify
+why termination under that restriction implies termination of the full TRS.
+
+\subsection{A fixed cohort}\label{sec:cohort}
+We selected the 86 systems marked \texttt{MAYBE} in the VBS (virtual best
+solver) column of the saved \mbox{TermCOMP 2026} snapshot. This column combines
+tool results from that and earlier editions of \mbox{TermCOMP}.
+A \texttt{MAYBE} entry means that no tool represented in the snapshot returned \mbox{\texttt{YES} (termination)} or \mbox{\texttt{NO} (nontermination)}. This does not mean that no proof existed elsewhere.
+For instance, one of these systems,
+\mbox{\bench{AProVE_10/Zantema06-03-modified}}, has a termination certificate
+in the \ceta~3.9 distribution. The file is \mbox{\path{examples/scnp.proof.xml}}.
+\ceta~3.9 accepted it on 16 October 2026 (Section~\ref{sec:proof-provenance}).
+
+Figure~\ref{fig:project-files} outlines the project directory \mbox{\path{LLM-TermCOMP/}}.
+We saved the snapshot as \mbox{\path{TermCOMP2026-TRS_Standard.html}} and recorded
+the 86 selected benchmarks in \mbox{\path{evidence/cohort.json}}.
+These files allow the selection to be checked even if the public results change.
+In \mbox{Sections~\ref{sec:problem}--\ref{sec:limits}}, file paths are relative to
+\mbox{\path{TRS_Standard/}}, except those beginning with \mbox{\path{evidence/}}.
+
+Benchmarks are identified by family and name: \texttt{<family>/<benchmark>}.
+Investigation files for each benchmark are stored under
+\mbox{\path{TRS_Standard/}}, in a dedicated
+\mbox{\path{results/<family>/<benchmark>/}} directory.
+The \texttt{CONTEXT.md} file in that directory records the input TRS file's
+path and SHA-256 hash.
+
+\begin{figure}[!htbp]
+\centering
+\makebox[\linewidth][c]{%
+\setlength{\unitlength}{1mm}\small\ttfamily
+\begin{picture}(116,57.5)
+\put(58,55){\makebox(0,0){LLM-TermCOMP/}}
+\put(58,53){\line(0,-1){9.5}}
+\put(26,50){\line(1,0){32}}
+\put(26,50){\line(0,-1){1.5}}
+\put(26,47){\makebox(0,0){README.md}}
+\put(26,43.5){\line(1,0){63}}
+\put(26,43.5){\line(0,-1){1.5}}
+\put(89,43.5){\line(0,-1){1.5}}
+\put(26,40){\makebox(0,0){paper-festschrift\_giesl/}}
+\put(89,40){\makebox(0,0){TRS\_Standard/}}
+\put(8,38){\line(0,-1){2}}
+\put(8,36){\line(1,0){2}}
+\put(11,36){\makebox(0,0)[l]{evidence/}}
+\put(12,34){\line(0,-1){2}}
+\put(12,32){\line(1,0){2}}
+\put(15,32){\makebox(0,0)[l]{cohort.json}}
+\put(89,38.5){\line(0,-1){0.5}}
+\put(63,38){\line(1,0){26}}
+\put(63,38){\line(0,-1){18}}
+\multiput(63,36)(0,-4){5}{\line(1,0){2}}
+\put(66,36){\makebox(0,0)[l]{CONTEXT.md}}
+\put(66,32){\makebox(0,0)[l]{ceta-reference.md}}
+\put(66,28){\makebox(0,0)[l]{TermCOMP2026-TRS\_Standard.html}}
+\put(66,24){\makebox(0,0)[l]{tools/}}
+\put(66,20){\makebox(0,0)[l]{results/}}
+\put(67,18){\line(0,-1){6}}
+\put(67,16){\line(1,0){2}}
+\put(70,16){\makebox(0,0)[l]{summary.md}}
+\put(67,12){\line(1,0){2}}
+\put(70,12){\makebox(0,0)[l]{<family>/<benchmark>/}}
+\put(71,10){\line(0,-1){6}}
+\put(71,8){\line(1,0){2}}
+\put(74,8){\makebox(0,0)[l]{CONTEXT.md}}
+\put(71,4){\line(1,0){2}}
+\put(74,4){\makebox(0,0)[l]{<benchmark>-certificate.tex}}
+\end{picture}}
+\par
+\caption{Project files after installing the reproduction archive (benchmark data; see \texttt{README.md}). For each accepted CPF certificate, \texttt{<benchmark>-certificate.tex} contains its standalone \LaTeX{} transcription and may include a separate supplement about the JSON witness.}\label{fig:project-files}
+\end{figure}
+
+
+
+
+
+\subsection{What counts as established}\label{sec:acceptance}
+A success is an input TRS for which we establish termination
+(\texttt{YES}) or nontermination (\texttt{NO}). We count an input once,
+when both conditions hold:
+\begin{enumerate}
+\item \ceta~3.9 accepts the exact final CPF file for property \texttt{SN}
+(strong normalization, \ie{}termination) and the intended answer, \texttt{YES} or \texttt{NO}.
+\item A correspondence check confirms that the certified input and property
+match the complete original benchmark, including rules, symbol arities,
+variable conventions, and rewriting strategy.
+\end{enumerate}
+
+For each \ceta{} run, we record the hashes of the input TRS and certificate
+files and the command used. We require \ceta{} to return
+\texttt{CERTIFIED}. Proof production and checking are separate
+steps~\cite{cpf,ceta}.
+
+For each of the 29 certified inputs, we manually reviewed the CPF proof
+transcription in \mbox{\path{<benchmark>-certificate.tex}} against the accepted
+certificate, checking each transformation and its applicability conditions.
+We compiled each \LaTeX{} document separately and checked the resulting PDF's
+readability.
+
+Nontermination results also have JSON witnesses~\cite{witness-spec}, sometimes
+justified by supplementary arguments in the \LaTeX{} documents. Neither these
+arguments nor the JSON witnesses are certified by \ceta{} or used to count
+a benchmark as certified. Finite replay does not establish infinite continuation
+(Section~\ref{sec:witness-validation}).
+
+We record each system as \emph{proved terminating}, \emph{proved nonterminating},
+\emph{unresolved}, or \emph{blocked}, using \emph{not attempted} before investigation.
+We use \emph{blocked} when an external obstacle prevents analysis or validation, for example if the required proof checker
+is unavailable. None of the 86 systems had this status at the reporting cutoff. An unresolved case may have partial results or a proposed complete proof.
+Failure to encode an argument in CPF does not imply that the argument~is~incorrect.
+
+\subsection{LLM-driven investigation}\label{sec:workflow}
+\paragraph{Persistent instructions and evidence.}
+We drafted the project-wide \mbox{\path{CONTEXT.md}} (at the root of \path{TRS_Standard/}; see Figure~\ref{fig:project-files})
+and asked the assistant to complete it. This file asks for termination or nontermination proofs under unrestricted rewriting and
+explains how to select benchmarks, report results and validate certificates.
+The assistant had access to local files, scripts and verification tools.
+In \path{ceta-reference.md}, the assistant documented how certificates
+accepted by \ceta{}~3.9 were constructed and omitted unchecked conjectures.
+The project-wide \path{results/summary.md} lists all 86 benchmarks, their current
+status, and links to their experiment reports.
+
+\begin{table}[!ht]
+\caption{Evidence retained for a benchmark.}\label{tab:artifacts}
+\centering\small
+\renewcommand{\arraystretch}{1.12}
+\begin{tabular}{>{\raggedright\arraybackslash}p{.30\textwidth}>{\raggedright\arraybackslash}p{.61\textwidth}}
+\toprule
+Artifact & Purpose\\\midrule
+Problem context and input hash & Identify the input TRS and target property.\\\addlinespace[4pt]
+Experiment report & Record attempts, limits, provenance, and remaining obligations.\\\addlinespace[4pt]
+CPF and validation log & Supply explicit proof data and checker acceptance.\\\addlinespace[4pt]
+Standalone \LaTeX{} document & Contain the CPF proof transcription and, where present, a separate JSON-witness supplement not certified by \ceta{}.\\\addlinespace[4pt]
+JSON witness, for nontermination & Describe an infinite reduction using rules of the input TRS.\\\addlinespace[4pt]
+Replay and correspondence records & Check concrete steps and the connection to the original input.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Each benchmark directory contains the local \texttt{CONTEXT.md} described in
+Section~\ref{sec:cohort}, which restates the termination question. The directory
+also contains a separate experiment report and proof files.
+To resume work on a benchmark, the assistant read the benchmark's experiment
+report, checked file hashes, and reviewed earlier checks.
+
+Experiment reports record the investigation, including failed attempts; an early \texttt{MAYBE}
+may therefore be followed by an accepted proof. Accepted certificates are kept
+separate from incomplete or rejected candidates.\par
+
+
+Table~\ref{tab:artifacts} lists the evidence retained, following the P-99 study~\cite{p99}.
+When a proof transforms the problem, for example by passing to dependency
+pairs, it must justify why the result establishes the claimed property of the original TRS.
+
+\paragraph{Search, construction, and feedback.}
+We did not propose any proof arguments. In a typical investigation, the LLM
+assistant alternated between examining the rewrite rules, constructing
+certificates, and checking them. \mbox{It ran \nti{} and \aprove{}} with time limits
+and used their output to construct certificates. \nti{} supplied nontermination
+arguments; \aprove{} supplied complete proofs, dependency-pair decompositions,
+or partial proofs with remaining obligations. For example, \nti{} returned \texttt{NO} for
+\mbox{\bench{EEG_IJCAR_12/emmes-nonloop-ex7_4}} and described
+successive phases of list growth; Section~\ref{sec:nonloop-family} explains why
+these phases form an infinite reduction. For \bench{Beerendonk_07/21}, the assistant wrote and compiled Java extensions
+to \aprove{}, which then returned \texttt{YES}; the assistant converted the output to CPF,
+then used \ceta{}'s rejection diagnostics to complete and correct the certificate
+(Section~\ref{sec:proof-provenance}). The assistant wrote scripts for CPF generation, format conversion,
+and finite replay against the input~TRS.
+
+The assistant also consulted tool documentation and inspected implementations.
+It read checker definitions in the \ceta{} sources and used
+\texttt{javap} to inspect the Java bytecode of an \aprove{} processor.
+The experiment reports distinguish tool runs from consultations of documentation,
+code, or earlier output.
+
+\newpage
+\paragraph{Bounded exploration and resumption.}
+The investigation began with time-limited sessions covering several benchmarks,
+followed by sessions devoted to individual benchmarks. For example, the first
+recorded broad session allowed 10 minutes per benchmark and 2 hours overall.
+Later sessions had their own recorded limits; there was no uniform time budget
+per benchmark over the whole investigation.
+
+The assistant proposed most follow-up prompts, which we reviewed and submitted.
+We intervened to pause work on a benchmark and move to another when progress
+had stalled. Work on a paused benchmark resumed when the assistant proposed
+a new approach to a difficulty recorded in its experiment report.
+
+\section{Results and Representative Investigations}\label{sec:results}
+This section presents the results and illustrates the different ways in which
+the LLM assistant obtained accepted proofs.
+
+\subsection{Status at the reporting cutoff}
+We obtained certified results for 29 of the 86 systems (33.7\%), see Table~\ref{tab:results}.
+The assistant constructed or adapted 28 certificates and reused one existing
+certificate unchanged (Table~\ref{tab:reused}).
+
+\begin{table}[H]
+\caption{Results for the fixed 86-system cohort, as of 23 October 2026.
+We applied the acceptance criterion of Section~\ref{sec:acceptance}. Percentages use all 86 systems as denominator.}\label{tab:results}
+\centering
+\begin{tabular}{lr@{\hspace{1.5em}}r}
+\toprule Status & Systems & Share\\\midrule
+Certified terminating & 13 & 15.1\%\\
+Certified nonterminating & 16 & 18.6\%\\
+Certified total & 29 & 33.7\%\\
+Unresolved & 57 & 66.3\%\\\midrule
+Total & 86 & 100.0\%\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+
+
+Tables~\ref{tab:provenance}--\ref{tab:reused} group the results by how each certificate was obtained.
+Three of the 16 nontermination proofs exhibit a loop (Section~\ref{sec:unrestricted}):
+two were constructed during the investigation, and \nti{} supplied a nine-step
+cycle $t\rw^9 t$, where $t$ contains no variables.
+For five systems in the \mbox{\bench{EEG_IJCAR_12}} family, the proofs
+use pattern rules to describe successive phases of an infinite reduction
+in terms of a parameter (Section~\ref{sec:nonloop-family}).
+For each of the eight \bench{Transformed_CSR_04/LISTUTILITIES} variants,
+the certificate uses a subset $S$ of the rules of the input TRS.
+A tree automaton recognizes a nonempty set of terms that is closed under
+rewriting by $S$ and contains no $S$-normal forms~\cite{automata-nonterm}.
+This yields an infinite reduction using rules of $S$, which is also an
+infinite reduction of the input TRS.
+The four related \bench{emmes-nonloop} examples share a proof construction
+and count as four results.
+On 23 October 2026, we reran \ceta~3.9 on all 29 final certificates,
+and it accepted each one.
+
+
+
+
+\begin{table}[!htbp]
+\caption{Certificates based on analyzer proofs or arguments (11 benchmarks). The first eight establish termination using \aprove{} output; the last three establish nontermination using \nti{} output. The assistant encoded the proofs in CPF; see Section~\ref{sec:proof-provenance} for its additional work. DP denotes dependency pairs.}\label{tab:provenance}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.10}
+\newcommand{\familyname}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\entryname}[1]{\texttt{\detokenize{#1}}}
+\renewcommand{\tabularxcolumn}[1]{m{#1}}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}m{.32\linewidth} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+Benchmark & Analyzer’s output & Assistant's contribution\\\specialrule{0.3pt}{\aboverulesep}{1pt}\specialrule{0.3pt}{0pt}{\belowrulesep}
+\entryname{AProVE_07/thiemann20} & Conditional DP proof & Java extensions; custom strategy file; synchronized induction.\\
+\specialrule{0.3pt}{0pt}{0pt}
+\entryname{AProVE_07/thiemann30} & Conditional DP proof & Custom strategy file; pruned polynomial subproofs.\\
+\specialrule{0.3pt}{0pt}{0pt}
+\familyname{Beerendonk_07/21} & Reduction to innermost termination and DP decomposition & Java extensions; custom strategy file; completed induction on equality.\\
+\specialrule{0.3pt}{0pt}{0pt}
+\entryname{GTSSK07/cade04t}\newline\entryname{GTSSK07/cade12t} & Conditional DP proofs & Custom strategy file.\\
+\specialrule{0.3pt}{0pt}{0pt}
+\familyname{Zantema_05/z17} & Labelling and DP proof & Custom strategy file.\\
+\specialrule{0.3pt}{0pt}{0pt}
+\familyname{Secret_06_TRS/3}\newline\familyname{Zantema_05/z20}
+ & DP proofs for assistant-built labelled TRSs
+ & Quasi-models, labelled TRSs; custom strategy file; CPF wrappers.\\
+\specialrule{0.3pt}{0pt}{0pt}
+\familyname{Transformed_CSR_04/}\newline\hspace*{0.75em}\entryname{OvConsOS_complete_FR} & $t \rw^9 t$ for a ground term $t$ & Renumbered positions for CPF.\\
+\specialrule{0.3pt}{0pt}{0pt}
+\familyname{EEG_IJCAR_12/}\newline\hspace*{0.75em}\entryname{emmes-nonloop-ex7_4}\newline\hspace*{0.75em}\entryname{emmes-nonloop-ex7_9}
+ & List-growth arguments & Formalized both arguments using pattern rules in CPF.\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{Certificates constructed without directly reusing analyzer proofs or arguments (17 benchmarks). YES: termination; NO: nontermination; DP: dependency pairs.}\label{tab:constructed}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.10}
+\newcommand{\familyname}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\entryname}[1]{\texttt{\detokenize{#1}}}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l@{}}
+\toprule
+Family & Benchmark & Result and technique\\\specialrule{0.3pt}{\aboverulesep}{1pt}\specialrule{0.3pt}{0pt}{\belowrulesep}
+\familyname{AProVE_06} & \entryname{div_notTermin} & NO, loop\\
+\specialrule{0.3pt}{0pt}{0pt}
+\familyname{AProVE_09_Inductive} & \entryname{gcdhard} & YES, conditional DP\\
+\specialrule{0.3pt}{0pt}{0pt}
+\familyname{Applicative_05} & \entryname{Ex10Functional} & NO, loop\\
+\specialrule{0.3pt}{0pt}{0pt}
+\familyname{EEG_IJCAR_12} & \entryname{emmes-nonloop-ex7_3} & NO, pattern rules\\[1pt]
+ & \entryname{emmes-nonloop-ex7_8} & NO, pattern rules\\[1pt]
+ & \entryname{velroyen-nonloop-AlternatingIncr_c} & NO, pattern rules\\
+\specialrule{0.3pt}{0pt}{0pt}
+\familyname{GTSSK07} & \entryname{cade08}, \entryname{cade17} & YES, conditional DP\\
+\specialrule{0.3pt}{0pt}{0pt}
+\familyname{Secret_07_TRS} & \entryname{aprove03} & YES, conditional DP\\
+\specialrule{0.3pt}{0pt}{0pt}
+\familyname{Transformed_CSR_04} & Eight \entryname{LISTUTILITIES} variants & NO, automaton\\
+ & \multicolumn{2}{l}{\entryname{complete}, \entryname{complete-noand}, \entryname{nokinds}, \entryname{nokinds-noand},}\\
+ & \multicolumn{2}{l}{each with suffix \entryname{_FR} or \entryname{_Z}.}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[!htbp]
+\caption{An existing certificate reused unchanged (1 benchmark). YES: termination.}\label{tab:reused}
+\centering\footnotesize
+\setlength{\tabcolsep}{2.5pt}
+\renewcommand{\arraystretch}{1.10}
+\newcommand{\familyname}[1]{\texttt{\detokenize{#1}}}
+\newcommand{\entryname}[1]{\texttt{\detokenize{#1}}}
+\begin{tabularx}{\linewidth}{@{}l >{\raggedright\arraybackslash}X l@{}}
+\toprule
+Family & Benchmark & Result and technique\\\specialrule{0.3pt}{\aboverulesep}{1pt}\specialrule{0.3pt}{0pt}{\belowrulesep}
+\familyname{AProVE_10} & \entryname{Zantema06-03-modified} & YES, size-change\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\FloatBarrier
+\subsection{Different paths to an accepted proof}\label{sec:proof-provenance}
+\paragraph{Using and extending \aprove{}.}
+The \aprove{} results in Table~\ref{tab:provenance} were obtained through additional searches after the competition. The LLM assistant supplied strategy files to \aprove{} through its
+\texttt{-s} command-line option. These files specify which existing proof
+methods to try, in which order and with which settings. For two benchmarks, the assistant also wrote Java extensions.
+For two others, it constructed labelled TRSs whose termination \aprove{} proved;
+\ceta{} checked both the proofs for the labelled systems and the justification
+that their termination implies termination of the original TRSs.
+
+For example, for \bench{Beerendonk_07/21}, the assistant wrote and compiled
+Java extensions that give priority to induction on equality tests. With a
+strategy file selecting these extensions, \aprove{} returned \texttt{YES}. \aprove{}'s output justified restricting the
+analysis to innermost rewriting and decomposed the problem using dependency
+pairs. However, \ceta{} rejected the assistant's initial CPF encoding of \aprove{}'s output.
+The assistant then supplied explicit induction arguments on the equality test
+to rule out two cases that the encoding had not justified. In each case,
+the results required by comparison tests are incompatible with the equality
+test succeeding. The assistant also corrected how the certificate cited one
+of the input rules. \ceta{} then accepted the certificate. The rejection and subsequent acceptance are documented in \mbox{\path{evidence/targeted-review-provenance.json}}.
+
+\paragraph{Reuse of an existing certificate.}
+The LLM found a termination proof for \mbox{\bench{AProVE_10/Zantema06-03-modified}}
+(Table~\ref{tab:reused}) in the file \mbox{\path{scnp.proof.xml}} in the \mbox{\path{examples/}} directory
+of the \ceta~3.9 distribution. The LLM reused the proof unchanged.
+The file credits \aprove{} but gives no version number.
+We checked that its six rewrite rules match those of the benchmark up to variable
+renaming, and \ceta{} accepted the proof.
+
+\paragraph{\nti{} supplies a nine-step cycle.}
+The TermCOMP~2026 snapshot records \texttt{MAYBE} for the following benchmark:
+{\small\texttt{Transformed\_CSR\_04/OvConsOS\_complete\_FR}}. The version of \nti{} used
+in the competition contained bugs identified later. After refactoring and
+bug fixes, \nti{} found a nine-step ground cycle in our project run.
+Encoding this cycle in CPF required converting \nti{}'s zero-based argument
+positions to one-based positions. \ceta{} accepted the resulting certificate.
+
+\paragraph{\nti{} supplies a list-growth argument.}
+In TermCOMP~2026, \nti{} timed out on \mbox{\bench{emmes-nonloop-ex7_4}} and
+\bench{emmes-nonloop-ex7_9} in the \bench{EEG_IJCAR_12} family.
+After the competition, a prover recognizing repeated list growth was added to
+\nti{}, enabling it to return \texttt{NO} for both benchmarks during the investigation period. For each benchmark, \nti{} described an infinite reduction from
+$\f{f}(\f{true},\f{nil})$. The second argument of $\f{f}$ is
+initially the empty list $\f{nil}$. Each phase prepends one element to that list:
+$\f{a}$ for \bench{emmes-nonloop-ex7_4} and $\f{b}$ for \bench{emmes-nonloop-ex7_9}.
+The assistant used pattern rules to formalize this argument in both certified proofs.
+Since those proofs cover every list length from one onward, the assistant
+started with a singleton list and omitted the first phase. Section~\ref{sec:nonloop-family} gives the rules and the argument
+for \bench{emmes-nonloop-ex7_4}.
+During our investigation, \nti{} timed out on two other variants:
+\mbox{\bench{emmes-nonloop-ex7_3}} and \mbox{\bench{emmes-nonloop-ex7_8}}.
+Their certificates adapt the construction used for the related variants.
+
+\paragraph{The assistant constructs two loops.}
+For \bench{AProVE_06/div_notTermin}, the assistant constructed a 69-step loop
+by reducing two copies of the same term to different numerals
+(Section~\ref{sec:division}). For \bench{Applicative_05/Ex10Functional},
+the assistant constructed a ground term $t$ such that $\f{app}(t,x)$ reduces
+to $\f{app}(x,x)$, where $\f{app}$ is a binary function symbol of the
+input TRS. Substituting $t$ for $x$ gives the certified
+32-step cycle $\f{app}(t,t) \rw^{32} \f{app}(t,t)$.
+When writing the certificate for \bench{Ex10Functional}, the assistant
+consulted the \bench{div_notTermin} certificate to see how to encode
+rewrite steps in XML.
+
+\section{Three Proof Examples}\label{sec:proof-examples}
+The first two examples below illustrate known techniques for proving nontermination:
+Section~\ref{sec:division} exhibits a 69-step loop, and Section~\ref{sec:nonloop-family}
+shows that a list grows by one element in each phase of an
+infinite reduction. The third example (Section~\ref{sec:gcd}) uses
+dependency pairs to prove termination by ruling out an infinite chain of recursive calls.
+\subsection{Nontermination by a loop}\label{sec:division}
+For \bench{AProVE_06/div_notTermin}, the assistant constructed a loop during the
+investigation (Table~\ref{tab:constructed}). Write $N_k=\f{s}^k(\f{0})$ for numerals (where $\f{s}$ denotes the successor function).
+The TRS has eighteen rules. Rules 1--12 define comparison ($\f{ge}$), subtraction ($\f{minus}$), and addition ($\f{plus}$):
+\begin{align*}
+1:\quad &\f{ge}(\f{0},\f{0})\rw\f{true} &
+2:\quad &\f{ge}(\f{s}(x),\f{0})\rw\f{ge}(x,\f{0})\\
+3:\quad &\f{ge}(\f{0},N_1)\rw\f{false} &
+4:\quad &\f{ge}(\f{0},\f{s}^2(x))\rw\f{ge}(\f{0},\f{s}(x))\\
+5:\quad &\f{ge}(\f{s}(x),\f{s}(y))\rw\f{ge}(x,y)\\[1mm]
+6:\quad &\f{minus}(\f{0},\f{0})\rw\f{0} &
+7:\quad &\f{minus}(\f{0},\f{s}(x))\rw\f{minus}(\f{0},x)\\
+8:\quad &\f{minus}(\f{s}(x),\f{0})\rw \f{s}(\f{minus}(x,\f{0}))\\
+9:\quad &\f{minus}(\f{s}(x),\f{s}(y))\rw\f{minus}(x,y)\\[1mm]
+10:\quad &\f{plus}(\f{0},\f{0})\rw\f{0} &
+11:\quad &\f{plus}(\f{0},\f{s}(x))\rw \f{s}(\f{plus}(\f{0},x))\\
+12:\quad &\f{plus}(\f{s}(x),y)\rw \f{s}(\f{plus}(x,y))
+\end{align*}
+Rules 13--18 define division ($\f{div}$) and its control symbols ($\f{ify}$ and $\f{if}$):
+\begin{align*}
+13:\quad &\f{div}(x,y)\rw\f{ify}(\f{ge}(y,N_1),x,y)\\
+14:\quad &\f{ify}(\f{false},x,y)\rw\f{divByZeroError}\\
+15:\quad &\f{ify}(\f{true},x,y)\rw\f{if}(\f{ge}(x,y),x,y)\\
+16:\quad &\f{if}(\f{false},x,y)\rw\f{0}\\
+17:\quad &\f{if}(\f{true},x,y)\rw \f{s}(\f{div}(\f{minus}(x,y),y))\\
+18:\quad &\f{div}(\f{plus}(x,y),z)\rw
+\f{plus}(\f{div}(x,z),\f{div}(y,z))
+\end{align*}
+
+Set $K=\f{div}(\f{plus}(N_1,N_1),N_2)$. This term represents $(1+1)/2$. Adding first gives $2/2=1$,
+whereas applying rule 18 first splits the numerator and gives $1/2+1/2=0$,
+since each division is an integer division.
+The accepted certificate contains two helper reductions:
+\begin{equation}\label{eq:two-results}
+\pi_1:K\rw^{26}N_1,\qquad \pi_0:K\rw^{18}\f{0}.
+\end{equation}
+In $\pi_1$, rule 13 starts the ordinary division computation and the numerator
+sums to $N_2$; rule 17 then produces the recursive call
+$\f{div}(\f{minus}(N_2,N_2),N_2)$ beneath~$\f{s}$, with its first argument,
+$\f{minus}(N_2,N_2)$, reducing to $\f{0}$. In $\pi_0$, rule 18 splits the term $K$ into
+$\f{plus}(\f{div}(N_1,N_2),\f{div}(N_1,N_2))$; each component division
+then reduces to zero. The certificate transcription \path{div_notTermin-certificate.tex}, in the
+benchmark directory, lists the rule and position for each step of $\pi_1$ and
+$\pi_0$. The root README explains how to replay the complete loop.
+
+To construct the loop, we start from $T=\f{div}(\f{0},K)$ and use
+$\pi_1$ and $\pi_0$ on different occurrences of $K$.
+
+\begin{proposition}\label{prop:loop}
+The original eighteen-rule TRS is nonterminating. More precisely,
+$T\rw^{69}\f{s}(T)$.
+\end{proposition}
+\begin{proof}
+Each arrow is labelled below with the rule numbers in application order
+or with the reduction applied to the underlined occurrence of $K$:
+\begin{align*}
+T&\xrightarrow[13]{}\f{ify}(\f{ge}(\underline{K},N_1),\f{0},K)\\
+ &\xrightarrow[\pi_1]{}\f{ify}(\f{ge}(N_1,N_1),\f{0},K)
+ \xrightarrow[5,1]{}\f{ify}(\f{true},\f{0},K)\\
+ &\xrightarrow[15]{}\f{if}(\f{ge}(\f{0},\underline{K}),\f{0},K)\\
+ &\xrightarrow[\pi_0]{}\f{if}(\f{ge}(\f{0},\f{0}),\f{0},K)
+ \xrightarrow[1]{}\f{if}(\f{true},\f{0},K)\\
+ &\xrightarrow[17]{} \f{s}(\f{div}(\f{minus}(\f{0},\underline{K}),K))\\
+ &\xrightarrow[\pi_0]{}\f{s}(\f{div}(\f{minus}(\f{0},\f{0}),K))
+ \xrightarrow[6]{} \f{s}(T).
+\end{align*}
+The total length is $1+26+2+1+18+1+1+18+1=69$.
+Rewriting is closed under contexts, hence the same nonempty reduction can
+be lifted successively beneath $\f{s}$:
+\[
+T\rw^{69}\f{s}(T)\rw^{69}\f{s}^2(T)\rw^{69}\f{s}^3(T)\rw^{69}\cdots.
+\]
+This is an infinite reduction of the original system.\qed
+\end{proof}
+
+The CPF proof is a ground loop with identity substitution and context
+$\f{s}(\Box)$. It contains all intermediate terms, original rule indices, and
+positions. \ceta{} checks all 69 rewrite steps and verifies that the final term is
+$\f{s}(T)$, where $T$ is the starting term.
+The benchmark directory contains the corresponding JSON witness in
+\path{div_notTermin-nonterm-witness.json}; Section~\ref{sec:witness-validation}
+explains how witnesses are replayed.
+
+\subsection{Nontermination by growing phases}\label{sec:nonloop-family}
+While the loop in Section~\ref{sec:division} repeats the same 69 steps beneath
+each additional successor symbol $\f{s}$, the reduction for \bench{EEG_IJCAR_12/emmes-nonloop-ex7_4}
+proceeds in phases of increasing length. Each phase starts at $\f f(\f{true},L)$,
+where $L$ is a list of copies of $\f a$, and ends at
+$\f f(\f{true},\f{cons}(\f a,L))$. The longer the list, the more steps the
+phase takes. The TRS has twelve rules:
+{\setlength{\jot}{1pt}
+\begin{align*}
+1:\quad &\f f(\f{true},xs)\rw
+ \f f\bigl(\f{eq}(\f{s}(\f{length}(xs)),\f{length}(\f{cons}(\f a,xs))),\\
+ &\hspace{25mm}\f{append}(\f{cons}(\f a,\f{nil}),xs)\bigr)\\
+2:\quad &\f{length}(\f{nil})\rw\f{0}\\
+3:\quad &\f{length}(\f{cons}(x,xs))\rw \f{s}(\f{length}(xs))\\
+4:\quad &\f{eq}(\f{0},\f{0})\rw\f{true}\\
+5:\quad &\f{eq}(\f{s}(x),\f{0})\rw\f{false}\\
+6:\quad &\f{eq}(\f{0},\f{s}(y))\rw\f{false}\\
+7:\quad &\f{eq}(\f{s}(x),\f{s}(y))\rw\f{eq}(x,y)\\
+8:\quad &\f{append}(xs,ys)\rw\f{appendAkk}(\f{reverse}(xs),ys)\\
+9:\quad &\f{appendAkk}(\f{nil},ys)\rw ys\\
+10:\quad &\f{appendAkk}(\f{cons}(x,xs),ys)\rw\f{appendAkk}(xs,\f{cons}(x,ys))\\
+11:\quad &\f{reverse}(\f{nil})\rw\f{nil}\\
+12:\quad &\f{reverse}(\f{cons}(x,xs))\rw
+ \f{append}(\f{reverse}(xs),\f{cons}(x,\f{nil}))
+\end{align*}}
+
+In the recursive call produced by rule 1, an equality test replaces
+$\f{true}$ as the first argument of $\f{f}$. In the second argument,
+$\f{append}(\f{cons}(\f a,\f{nil}),xs)$ prepends $\f a$ to the list represented
+by $xs$. Before rule 1 can be applied again at the root, the equality test
+must reduce to $\f{true}$.
+Define $L_0=\f{nil}$ and $L_{m+1}=\f{cons}(\f a,L_m)$, and recall
+$N_m=\f{s}^m(\f{0})$.
+
+\begin{proposition}\label{prop:growing-phases}
+The original twelve-rule TRS is nonterminating. More precisely, for every
+natural number $m$,
+\[
+ \f f(\f{true},L_m)\rw^{3m+14}\f f(\f{true},L_{m+1}).
+\]
+\end{proposition}
+\begin{proof}
+Starting from $\f f(\f{true},L_m)$, one root step with rule 1 yields
+\[
+ \f f\bigl(\f{eq}(\f{s}(\f{length}(L_m)),\f{length}(L_{m+1})),
+           \f{append}(L_1,L_m)\bigr).
+\]
+To reach the start of the next phase, the equality test in the first argument of $\f f$
+must reduce to $\f{true}$, and the second argument must reduce to $L_{m+1}$.
+\begin{itemize}
+\item \emph{First argument: the equality test.}
+Induction on $m$ using rules 2 and 3 gives
+$\f{length}(L_m)\rw^{m+1}N_m$. Consequently both arguments of the
+equality test reduce to $N_{m+1}$, and $m+1$ applications of rule 7 followed by rule 4 reduce the test to $\f{true}$.
+The test therefore takes $(m+1)+(m+2)+(m+2)=3m+5$ steps:
+$m+1$ and $m+2$ for the two length computations, and $m+2$ for rules 7 and 4.
+\item \emph{Second argument: the list.}
+The second argument of $\f f$ reduces in eight steps, with rule numbers
+shown below the arrows:
+{\small\setlength{\jot}{0pt}
+\[
+\begin{aligned}
+\f{append}(L_1,L_m)
+ &\xrightarrow[8]{}\f{appendAkk}(\f{reverse}(L_1),L_m)\\
+ &\xrightarrow[12]{}\f{appendAkk}(\f{append}(\f{reverse}(\f{nil}),L_1),L_m)\\
+ &\xrightarrow[8]{}\f{appendAkk}(\f{appendAkk}(\f{reverse}(\f{reverse}(\f{nil})),L_1),L_m)\\
+ &\xrightarrow[11,11]{}\f{appendAkk}(\f{appendAkk}(\f{nil},L_1),L_m)\\
+ &\xrightarrow[9]{}\f{appendAkk}(L_1,L_m)
+ \xrightarrow[10]{}\f{appendAkk}(\f{nil},\f{cons}(\f a,L_m))
+ \xrightarrow[9]{}L_{m+1}.
+\end{aligned}
+\]}
+\end{itemize}
+Altogether, the constructed phase consists of \mbox{$1+(3m+5)+8=3m+14$} rewrite steps:
+\[
+ \f f(\f{true},L_m)\rw^{3m+14}\f f(\f{true},L_{m+1})
+ \qquad(m\geq0).
+\]
+Starting from $\f f(\f{true},L_m)$ for any natural number $m$, these phases form an infinite reduction.
+Each phase contains at least one rewrite step and ends at the starting term
+of the next phase. This proves nontermination of the input TRS.\qed
+\end{proof}
+
+As described in Section~\ref{sec:proof-provenance}, \nti{} reported this growth
+starting from the empty list $L_0$. The assistant instead constructed the accepted
+CPF proof starting from the singleton list $L_1$. Following Emmes, Enger, and
+Giesl~\cite{emmes}, this proof uses pattern rules to establish the phase reduction
+for every $m\geq1$~\cite{nonloop-cert}, omitting the phase from $L_0$ to $L_1$.
+This construction leaves open whether the TRS also admits a loop.
+
+\subsection{Termination by excluding recursive calls}\label{sec:gcd}
+For \bench{AProVE_09_Inductive/gcdhard}, the assistant constructed a termination
+proof (Table~\ref{tab:constructed}). The TRS has thirteen rules.
+Rules 1--3 define subtraction:
+\begin{align*}
+1:\quad &\f{minus}(\f{0},x)\rw\f{0}\\
+2:\quad &\f{minus}(\f{s}(x),\f{0})\rw\f{s}(x)\\
+3:\quad &\f{minus}(\f{s}(x),\f{s}(y))\rw\f{minus}(x,y)
+\end{align*}
+Rules 4--7 define modulo and its control symbol $\f{if}$:
+\begin{align*}
+4:\quad &\f{mod}(x,\f{0})\rw\f{0}\\
+5:\quad &\f{mod}(x,\f{s}(y))\rw\f{if}(\f{lt}(x,\f{s}(y)),x,\f{s}(y))\\
+6:\quad &\f{if}(\f{true},x,y)\rw x\\
+7:\quad &\f{if}(\f{false},x,y)\rw\f{mod}(\f{minus}(x,y),y)
+\end{align*}
+Rules 8--10 define strict comparison:
+\begin{align*}
+8:\quad &\f{lt}(x,\f{0})\rw\f{false}\\
+9:\quad &\f{lt}(\f{0},\f{s}(y))\rw\f{true}\\
+10:\quad &\f{lt}(\f{s}(x),\f{s}(y))\rw\f{lt}(x,y)
+\end{align*}
+Rules 11--13 define gcd:
+\begin{align*}
+11:\quad &\f{gcd}(x,\f{0})\rw x\\
+12:\quad &\f{gcd}(\f{0},\f{s}(y))\rw\f{s}(y)\\
+13:\quad &\f{gcd}(\f{s}(x),\f{s}(y))\rw
+\f{gcd}(\f{mod}(\f{s}(x),\f{s}(y)),\f{mod}(\f{s}(y),\f{s}(x)))
+\end{align*}
+The proof uses dependency pairs to represent recursive calls and exclude an
+infinite chain of such calls.
+
+\begin{proposition}\label{prop:gcdhard}
+The original thirteen-rule TRS is terminating.
+\end{proposition}
+\begin{proof}[abridged]
+By the locally confluent overlay criterion~\cite{gramlich-overlay}, innermost termination implies
+termination for this TRS: the rules are left-linear, have no nontrivial critical
+overlaps, and every nonvariable proper subterm of a left-hand side has a
+constructor at its root (a symbol heading no left-hand side). We therefore prove
+innermost termination, where a rewrite step is allowed only if every proper
+subterm of the rewritten term is in normal form. The dependency graph of the TRS is decomposed into strongly connected
+components, each analyzed separately. We detail the component associated with
+$\f{gcd}$; the complete proof is in
+\path{results/}\allowbreak
+\mbox{\path{AProVE_09_Inductive/gcdhard/}}\allowbreak
+\mbox{\path{gcdhard-certificate.tex}}.
+
+We show that any infinite innermost chain of $\f{gcd}$ calls would have an infinite
+suffix in which only a reduced set of rules is used between calls.
+We then prove that such a suffix is impossible.
+
+The $\f{gcd}$ component consists of the dependency pair $\delta$ obtained from rule 13:
+\[
+\delta:\quad \f{G}(\f{s}(x),\f{s}(y))\rw
+\f{G}(\f{mod}(\f{s}(x),\f{s}(y)),\f{mod}(\f{s}(y),\f{s}(x))),
+\]
+where $\f{G}$ is the tuple symbol associated with $\f{gcd}$. To analyze reductions between successive calls represented by this pair,
+the usable-rule criterion~\cite{arts-giesl} restricts attention to rules 1--10,
+which define the auxiliary symbols $\f{minus}$, $\f{mod}$, $\f{if}$, and $\f{lt}$.
+A numeric measure shows that rule 3 can occur only finitely often in such a
+chain. The innermost rule-removal criterion~\cite[Appendix~A, Theorem~26]{ceta-urm}
+therefore permits its omission when analyzing an infinite suffix.
+The measure and its verification are given in the accompanying \LaTeX{}
+transcription.
+
+Let $R$ be the TRS consisting of rules 1--10 except rule 3.
+Let $a$ and $b$ be terms in normal form with respect to the original TRS,
+and set $A=\f{s}(a)$ and $B=\f{s}(b)$.
+The dependency pair $\delta$ gives the rewrite step
+\[
+\f{G}(A,B)\underset{\delta}{\longrightarrow}
+\f{G}(\f{mod}(A,B),\f{mod}(B,A)).
+\]
+To reapply $\delta$, whose left-hand side is $\f{G}(\f{s}(x),\f{s}(y))$,
+both arguments $\f{mod}(A,B)$ and $\f{mod}(B,A)$ must reduce to terms rooted at $\f{s}$.
+Rule 5 gives
+\[
+\f{mod}(A,B)\underset{5}{\longrightarrow}
+\f{if}(\f{lt}(A,B),A,B).
+\]
+The term $\f{lt}(A,B)$ admits only finite reductions: $A$ and $B$ are in normal
+form, rule 10 removes one successor symbol from each argument of $\f{lt}$,
+and rules 8 and 9 produce booleans. There are three cases.
+\begin{itemize}
+\item \emph{The test reduces to $\f{true}$.} Rule 6 produces the required root symbol $\f{s}$:
+\[
+\f{if}(\f{lt}(A,B),A,B)\rw_R^*
+\f{if}(\f{true},A,B)\underset{6}{\longrightarrow}A=\f{s}(a).
+\]
+\item \emph{The test reduces to $\f{false}$.} Set $D=\f{minus}(A,B)$. Then
+\[
+\f{if}(\f{lt}(A,B),A,B)
+\rw_R^*\f{if}(\f{false},A,B)
+\underset{7}{\longrightarrow}\f{mod}(D,B)
+\underset{5}{\longrightarrow}\f{if}(\f{lt}(D,B),D,B).
+\]
+Here $D$ is in normal form in $R$: its arguments are in normal form,
+rules 1 and 2 do not match, and rule 3 is absent. Rules 8--10 do not match
+$\f{lt}(D,B)$ either, since $D$ has root $\f{minus}$ and $B$ has root
+$\f{s}$. Thus the final term is in normal form in $R$, with root $\f{if}$.
+\item \emph{The test reduces to neither boolean.}
+It reaches a normal form $q$ different from $\f{true}$ and $\f{false}$,
+for example $\f{lt}(a,b)$ when $a,b$ are variables. Then
+\[
+\f{if}(\f{lt}(A,B),A,B)\rw_R^*\f{if}(q,A,B).
+\]
+Thus the final term is in normal form in $R$, with root $\f{if}$.
+\end{itemize}
+Only the $\f{true}$ case produces root $\f{s}$. Applying the same reasoning to
+$\f{mod}(B,A)$, reapplying $\delta$ therefore requires
+\[
+\f{lt}(A,B)\rw_{R}^*\f{true}
+\quad\text{and}\quad
+\f{lt}(B,A)\rw_{R}^*\f{true}.
+\]
+These two reductions cannot both hold. This can be proved by induction on
+the total number of occurrences of $\f{s}$ in $A$ and $B$.
+Thus $\delta$ cannot be applied again using $R$ between calls, ruling out
+the required infinite suffix.
+
+The remaining components of the dependency graph of the original TRS are
+handled by narrowing, numeric interpretations,
+and decreasing arguments, as detailed in the transcription. Rule 3 is removed only in the analysis of the $\f{gcd}$ component. Together, these analyses establish innermost termination, hence termination of the original TRS.\qed
+\end{proof}
+
+Earlier \aprove{} runs on this TRS provided a dependency-pair decomposition
+and unsuccessful attempts at numeric interpretations. The LLM assistant used
+these as leads and constructed the CPF certificate accepted by \ceta{},
+adapting Python code from the investigation of \bench{Beerendonk_07/21}.
+
+\input{witness-format}
+
+\section{Unresolved Cases and Study Limitations}\label{sec:limits}
+The records for the 57 unresolved systems show different degrees of progress
+toward a certified result. We classify each system in the first applicable
+category below, from A to D.
+
+\begin{description}
+\item[A (10 systems)] The records propose a termination argument for the full TRS,
+but no corresponding certificate was accepted. The records do not always
+establish whether the argument is complete.
+The three benchmarks in the \bench{Various_04} family share the same argument.
+
+\item[B (17 systems)] \ceta{} certified an auxiliary result. This may concern
+a subsystem, a subset of dependency pairs, or another property of the full
+TRS, such as nonconfluence for \bench{Applicative_05/Ex2PrimRec}.
+The certified result does not suffice to establish termination or
+nontermination of the full TRS.
+
+\item[C (27 systems)] \aprove{} produced a partial CPF proof with an unresolved
+obligation, but no auxiliary result was certified as in B.
+One example from the \bench{Hydras} benchmark family is \bench{hydra_buchholz}.
+
+\item[D (3 systems)] The bounded searches recorded no progress toward a proof.
+All three systems in this category belong to the \bench{Kaliszyk_19}
+benchmark family. One timed out with empty output; for the other two,
+the CPF merely restates the initial termination assumption.
+\end{description}
+The file \path{evidence/section-8-unresolved-review.tsv} lists the category
+assigned to each of the 57 systems and the supporting records.
+
+These categories describe recorded progress, not failure causes.
+In category A, some certification attempts failed because \ceta{} did not support the encoding
+or because a proof technique's conditions were not met. This does not mean that certification is impossible or that the arguments are wrong.
+
+The 33.7\% rate (Table~\ref{tab:results}) counts certified benchmarks, not
+independent constructions or new proofs, and concerns only the 86 selected systems.
+Counting the eight \texttt{LISTUTILITIES} variants as one group and the four
+\texttt{emmes-nonloop} examples as another, according to their shared
+constructions, gives 19 groups, including the reused certificate. This illustrative regrouping is
+not a systematic count of independent proof constructions.
+We used the TermCOMP snapshot to select benchmarks, but did not compare
+current analyzers under fixed configurations and time budgets.
+
+We do not claim that the 29 certified results are new or that the accompanying
+certificates are the first available for these systems: we have not established
+the earliest proof or certificate for each system, and cannot guarantee an
+exhaustive search for prior results.
+
+The artifacts allow certificate checks to be repeated. Reproducing proof search
+is harder: the model is proprietary and may evolve, and session records are
+incomplete. They do not support reliable per-benchmark statistics on prompts,
+human interventions, time, or cost. We therefore cannot quantify the assistant's
+autonomy or establish efficiency gains over work without an LLM.
+
+\section{Related Work}\label{sec:related}
+\paragraph{The P-99 case study.}
+Mesnard et al.'s P-99 study~\cite{p99} is the closest methodological precedent.
+It combines program and proof generation, human review, tests, and checking
+with the Logic Program Theorem Prover (LPTP)~\cite{stark-lptp}.
+Whereas the P-99 study generates Prolog
+programs from informal specifications and proves their properties, including
+termination, our study starts from given TRSs and seeks proofs of their
+termination or nontermination.
+
+\paragraph{Termination and nontermination methods and tools.}
+Dependency pairs~\cite{arts-giesl} are a standard technique for proving termination. For nontermination, Payet studies loops and binary chains~\cite{nti-paper};
+Emmes et al. develop pattern-based proofs beyond loops~\cite{emmes};
+Endrullis and Zantema use nonempty regular languages closed under rewriting
+and containing no normal forms~\cite{automata-nonterm}.
+In our study, the LLM constructed proofs using some of these established criteria.
+It also obtained proof arguments from \aprove{}~\cite{aprove-paper}
+and \nti{}~\cite{nti-paper}. Independent certification is also an established practice:
+TermCOMP includes certified categories in which a separate certifier checks
+the tools' output.
+
+\paragraph{LLMs and symbolic verification.}
+Several approaches combine LLM-generated annotations or bounds with symbolic
+verification (see, \eg{},~\cite{lift,loopy,specgen,lemur}). Another line of work
+explores learning-based termination analysis, using ranking functions learned
+from execution samples or proposals from fine-tuned LLMs
+(see, \eg{},~\cite{neural,proton}). More directly related to our study,
+Medley and Manolios~\cite{medley} combine LLM-generated termination arguments
+with \textsf{ACL2s}, using TermCOMP problems manually translated into its
+input language.
+
+\paragraph{Witnesses and proof construction.}
+Sultan et al.~\cite{sultan} study termination prediction and termination witnesses
+for C programs, while \'{A}d\'{a}m et al.~\cite{adam} propose a format for
+nontermination witnesses for the same language. The distinction drawn by
+\'{A}d\'{a}m et al. between evidence and justification inspired our JSON format
+for TRSs. Other approaches use LLMs to construct proofs in proof assistants
+(see, \eg{},~\cite{baldur,dsp,leandojo}). In our study, the LLM constructed CPF certificates for checking with \ceta{}
+and JSON witnesses describing rewrite schedules.
+
+\section{Conclusion}\label{sec:conclusion}
+We obtained certified results for 29 of the 86 selected TRSs: 13 terminate
+and 16 are nonterminating. We documented progress on the 57 unresolved inputs.
+The proofs use established termination and nontermination criteria, including
+dependency-pair techniques and size-change termination. The LLM assistant
+carried out most of the proof search and certificate construction
+and wrote the \LaTeX{} transcriptions of the certificates. \ceta{} checked the
+certificates; we checked each against the selected TRS and reviewed the
+transcription of its proof. The results concern this \mbox{TermCOMP} cohort, and the records
+do not isolate the effects of human guidance, the model, and the analyzers.
+
+Our second contribution is a JSON format for nontermination witnesses.
+Its semantics defines when an infinite reduction follows the specified rules,
+positions, and repeatable blocks. We supply witnesses for all 16
+nontermination results. Some \LaTeX{} documents also justify why the JSON witnesses describe infinite
+reductions; \ceta{} does not check these supplementary arguments. \nti{} exported a witness for
+\bench{EEG_IJCAR_12/emmes-nonloop-ex7_4}; a separate tool read it and replayed
+100 phases. Section~\ref{sec:witness-validation} explains how the exported witness describes a reduction
+from $\f f(\f{true},L_m)$ to $\f f(\f{true},L_{m+1})$ for every $m\geq0$.
+
+Future work includes extending witness generation in \nti{} to more proofs
+and implementing semantic validation in \nti{} for JSON witnesses supplied
+as input. Such validation must establish the existence of an infinite
+reduction matching the schedule. We also plan to extend the case study
+to TermCOMP's \texttt{Logic\_Programming} category, using LPTP in place of
+CPF and \ceta{}. Following the P-99 study~\cite{p99}, this requires specifying
+the execution semantics and expressing the claims in LPTP.
+
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+The authors used ChatGPT with the GPT-6 Astra model to investigate termination
+and nontermination of the selected TRSs. They used OpenAI Codex to help
+organize, draft and revise the manuscript and to check its descriptions
+against the implementation and experimental records. The authors reviewed
+and revised the manuscript. They take full responsibility for its content and
+for the contents of the \texttt{LLM-TermCOMP} directory of the
+\href{https://github.com/etiennepayet/nti}{\texttt{nti} GitHub repository},
+including the artifacts and source code.
+
+\clearpage
+\appendix
+\section{A shared moment in R\'{e}union}
+\label{app:shared-moment}
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/boucan-canot-2009.jpg}
+\caption{J\"urgen Giesl, Fred Mesnard, and \'{E}tienne Payet (from left to right),
+by the beach at Boucan Canot, R\'{e}union, October 2009, during J\"urgen's
+visit for \'{E}tienne's habilitation defence.}
+\label{fig:boucan-canot}
+\end{figure}
+
+\bibliographystyle{splncs04}
+\bibliography{references}
+\end{document}

@@ -1,0 +1,346 @@
+[
+  {
+    "benchmark": "AProVE_06/div_notTermin.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "AProVE_07/thiemann20.ari",
+    "status": "proved-terminating"
+  },
+  {
+    "benchmark": "AProVE_07/thiemann21.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "AProVE_07/thiemann30.ari",
+    "status": "proved-terminating"
+  },
+  {
+    "benchmark": "AProVE_09_Inductive/divhard.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "AProVE_09_Inductive/gcdhard.ari",
+    "status": "proved-terminating"
+  },
+  {
+    "benchmark": "AProVE_10/Zantema06-03-modified.ari",
+    "status": "proved-terminating"
+  },
+  {
+    "benchmark": "Applicative_05/Ex10Functional.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "Applicative_05/Ex2PrimRec.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Applicative_05/Ex5Folding.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Applicative_05/Ex5Sorting.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Applicative_05/Ex6Folding.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Applicative_05/Ex7OrdinalRec.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Applicative_05/Ex7Sorting.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Applicative_first_order_05/33.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Applicative_first_order_05/minsort.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Beerendonk_07/21.ari",
+    "status": "proved-terminating"
+  },
+  {
+    "benchmark": "CiME_04/maude2.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Der95/33.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "EEG_IJCAR_12/emmes-nonloop-ex7_3.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "EEG_IJCAR_12/emmes-nonloop-ex7_4.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "EEG_IJCAR_12/emmes-nonloop-ex7_5.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "EEG_IJCAR_12/emmes-nonloop-ex7_6.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "EEG_IJCAR_12/emmes-nonloop-ex7_8.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "EEG_IJCAR_12/emmes-nonloop-ex7_9.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "EEG_IJCAR_12/velroyen-nonloop-AlternatingIncr_c.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "GTSSK07/cade04t.ari",
+    "status": "proved-terminating"
+  },
+  {
+    "benchmark": "GTSSK07/cade08.ari",
+    "status": "proved-terminating"
+  },
+  {
+    "benchmark": "GTSSK07/cade12t.ari",
+    "status": "proved-terminating"
+  },
+  {
+    "benchmark": "GTSSK07/cade17.ari",
+    "status": "proved-terminating"
+  },
+  {
+    "benchmark": "Hydras/hydra_buchholz.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Hydras/lepper_0.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Hydras/lepper_1.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Kaliszyk_19/1long.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Kaliszyk_19/longhl.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Kaliszyk_19/longhlnb.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Mixed_TRS/fossacs.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Mixed_TRS/hydra-Zantema06.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Mixed_TRS/minsort.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Mixed_TRS/while2.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Paulson_20/ackermann_iterative.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Secret_05_TRS/tpa3.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Secret_05_TRS/tpa4.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Secret_05_TRS/tpa5.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Secret_06_TRS/3.ari",
+    "status": "proved-terminating"
+  },
+  {
+    "benchmark": "Secret_06_TRS/cime1.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Secret_06_TRS/tpa04.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Secret_06_TRS/tpa05.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Secret_06_TRS/tpa07.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Secret_06_TRS/tpa08.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Secret_06_TRS/tpa09.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Secret_07_TRS/aprove03.ari",
+    "status": "proved-terminating"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/Ex1_GM03_C.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/Ex1_GM03_FR.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/Ex1_GM03_GM.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/Ex1_GM03_iGM.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/Ex6_15_AEL02_C.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/Ex6_15_AEL02_GM.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/Ex6_15_AEL02_iGM.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/ExIntrod_GM99_FR.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/ExIntrod_Zan97_C.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/ExIntrod_Zan97_FR.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/ExIntrod_Zan97_GM.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/ExIntrod_Zan97_iGM.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/LISTUTILITIES_complete-noand_FR.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/LISTUTILITIES_complete-noand_Z.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/LISTUTILITIES_complete_C.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/LISTUTILITIES_complete_FR.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/LISTUTILITIES_complete_Z.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/LISTUTILITIES_nokinds-noand_FR.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/LISTUTILITIES_nokinds-noand_Z.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/LISTUTILITIES_nokinds_C.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/LISTUTILITIES_nokinds_FR.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/LISTUTILITIES_nokinds_Z.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/OvConsOS_complete_C.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/OvConsOS_complete_FR.ari",
+    "status": "proved-nonterminating"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/OvConsOS_complete_GM.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Transformed_CSR_04/OvConsOS_nokinds_C.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Various_04/04.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Various_04/05.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Various_04/08.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Yamada_21/collatz.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Zantema_05/z17.ari",
+    "status": "proved-terminating"
+  },
+  {
+    "benchmark": "Zantema_05/z20.ari",
+    "status": "proved-terminating"
+  },
+  {
+    "benchmark": "Zantema_15/ex06.ari",
+    "status": "unresolved"
+  },
+  {
+    "benchmark": "Zantema_15/ex07.ari",
+    "status": "unresolved"
+  }
+]

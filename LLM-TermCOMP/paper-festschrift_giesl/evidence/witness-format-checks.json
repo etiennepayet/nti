@@ -1,0 +1,15 @@
+{
+  "scope": "Finite diagnostic replay, not a proof or a general witness validator",
+  "tex_sha256": "71e62177c8f5b85e27eefa46ff280470f560e14d1611c64f75eeb86ce833c060",
+  "printed_json_examples": 3,
+  "context_passes": 12,
+  "context_steps": 36,
+  "invalid_second_repetition_in_same_pass_rejected": true,
+  "any_position_passes": 12,
+  "any_position_steps": 36,
+  "any_outside_prefix_rejected": true,
+  "recurrent_passes": 12,
+  "recurrent_steps_including_stem": 181,
+  "all_checks_passed": true,
+  "universal_justification": "Inductions on g^k(t) and u_k in the article"
+}

@@ -1,0 +1,62 @@
+# LLM-TermCOMP artifact: keep evidence and published documents versioned.
+# In particular, do NOT ignore *.pdf, *.xml, *.json, *.log, *.out,
+# *.stdout, *.stderr, *.bbl, *.class, *.before, or *.snapshot globally.
+# Logs and solver outputs are evidence; some compiled helpers are archived.
+
+# Rebuildable TeX/BibTeX/latexmk auxiliary files.
+*.aux
+*.toc
+*.lof
+*.lot
+*.blg
+*.fls
+*.fdb_latexmk
+*.synctex
+*.synctex.gz
+*.nav
+*.snm
+*.vrb
+*.xdv
+*.dvi
+
+# Only these current .out files are known to be hyperref auxiliaries.
+# Other .out files may contain solver output and must remain visible.
+/paper-festschrift_giesl/main.out
+/nonterm-witness/nonterm-witness.out
+
+# Temporary files and editor recovery files.
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+\#*\#
+.\#*
+
+# Preserve historical artifacts, including recorded compilation outputs
+# and snapshots. These exceptions do not hide any results or revisions.
+!/TRS_Standard/results/**
+!/paper-festschrift_giesl/revisions/**
+
+# Disposable caches and OS metadata, including inside historical directories.
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.DS_Store
+._*
+Thumbs.db
+Desktop.ini
+
+# Local Python environments are not part of the artifact.
+.venv/
+venv/
+
+# Minimal distribution: restore these from the versioned release asset.
+# Keep them out of Git even after running fetch_reproduction.py.
+/TRS_Standard/results/
+/TRS_Standard/TPDP-TRS_Standard/
+/TRS_Standard/TermCOMP2026-TRS_Standard.html
+/LLM-TermCOMP-reproduction.tar.gz

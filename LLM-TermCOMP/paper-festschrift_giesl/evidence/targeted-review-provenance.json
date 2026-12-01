@@ -1,0 +1,498 @@
+{
+  "scope": "Retrospective artifact-route classification and recorded episode; no new solver execution or causal model attribution.",
+  "rows": [
+    {
+      "benchmark": "AProVE_06/div_notTermin",
+      "primary_route": "C",
+      "technique": "Loop",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/AProVE_06/div_notTermin/div_notTermin-experiment-report.md",
+          "sha256": "fb76ec3a0be866b25fe97b13b6b58e6afc9c042222ac475d0dec485291008f42"
+        },
+        {
+          "path": "TRS_Standard/results/AProVE_06/div_notTermin/div_notTermin-certificate.tex",
+          "sha256": "24f0446f8fe79b9710ad9116e330f50d31bad8d0633c19d20eb9b7f99f318c80"
+        }
+      ]
+    },
+    {
+      "benchmark": "AProVE_07/thiemann20",
+      "primary_route": "A",
+      "technique": "Conditional DP",
+      "lead": "AProVE + local",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/AProVE_07/thiemann20/thiemann20-experiment-report.md",
+          "sha256": "29a497881aa9957d5a2ec7457ca57a568b5bab8e9c6ba9ebf0ba6aa9ab772e68"
+        },
+        {
+          "path": "TRS_Standard/results/AProVE_07/thiemann20/thiemann20-certificate.tex",
+          "sha256": "951f054ee5bfa8ef8f7e9b316f33b59d567bea1ca02f6e838f71fc080efba6ea"
+        }
+      ]
+    },
+    {
+      "benchmark": "AProVE_07/thiemann30",
+      "primary_route": "A",
+      "technique": "Conditional DP",
+      "lead": "AProVE + local",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/AProVE_07/thiemann30/thiemann30-experiment-report.md",
+          "sha256": "f32d90d5f6a17dd0407c6e310fb9c63faf03fc3244324aeca79eb7e616f9031c"
+        },
+        {
+          "path": "TRS_Standard/results/AProVE_07/thiemann30/thiemann30-certificate.tex",
+          "sha256": "f5a51ecf054683fde2070a53d88250a7874ad5a58565c60eb996562865056c17"
+        }
+      ]
+    },
+    {
+      "benchmark": "AProVE_09_Inductive/gcdhard",
+      "primary_route": "C",
+      "technique": "Conditional DP",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/AProVE_09_Inductive/gcdhard/gcdhard-experiment-report.md",
+          "sha256": "f6f9ab4b1f6452ea318a0727054c5464220d91db3253f44d93293f8e8b113480"
+        },
+        {
+          "path": "TRS_Standard/results/AProVE_09_Inductive/gcdhard/gcdhard-certificate.tex",
+          "sha256": "5ec0211d9dcc1776cf86839f343cb9f642c0a6e2d3f2bd8601e7beab5ca19eee"
+        }
+      ]
+    },
+    {
+      "benchmark": "AProVE_10/Zantema06-03-modified",
+      "primary_route": "R",
+      "technique": "Size-change",
+      "lead": "Prior CPF",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/AProVE_10/Zantema06-03-modified/Zantema06-03-modified-experiment-report.md",
+          "sha256": "9c5c33637ca35017728fdd20e79cda9b126c0fb9928efa2b78ac102dd8434938"
+        },
+        {
+          "path": "TRS_Standard/results/AProVE_10/Zantema06-03-modified/Zantema06-03-modified-certificate.tex",
+          "sha256": "4b4c4318b1a9f792a23ef02d97301398771b070a33d4989a096585ac6f83c6f6"
+        }
+      ]
+    },
+    {
+      "benchmark": "Applicative_05/Ex10Functional",
+      "primary_route": "C",
+      "technique": "Loop",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/Applicative_05/Ex10Functional/Ex10Functional-experiment-report.md",
+          "sha256": "86f40c9ab1b5bc758c2d04b0207e180002cb27cd9893bae81afa766d59078f27"
+        },
+        {
+          "path": "TRS_Standard/results/Applicative_05/Ex10Functional/Ex10Functional-certificate.tex",
+          "sha256": "71e2a10ab81ba27202799afa3ca3c47384366da4e496b8172b48ec87771578ca"
+        }
+      ]
+    },
+    {
+      "benchmark": "Beerendonk_07/21",
+      "primary_route": "A",
+      "technique": "Conditional DP",
+      "lead": "AProVE + local",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/Beerendonk_07/21/21-experiment-report.md",
+          "sha256": "07fe097857072c1be075cd332901063d350b7dffa854aeabc087bd4083fc50de"
+        },
+        {
+          "path": "TRS_Standard/results/Beerendonk_07/21/21-certificate.tex",
+          "sha256": "946719b6f58e8d82d326155c0ca111eabb508364baf4a39b74b8bff8d290e06b"
+        }
+      ]
+    },
+    {
+      "benchmark": "EEG_IJCAR_12/emmes-nonloop-ex7_3",
+      "primary_route": "C",
+      "technique": "Patterns",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/EEG_IJCAR_12/emmes-nonloop-ex7_3/emmes-nonloop-ex7_3-experiment-report.md",
+          "sha256": "b668383d56e63bdca5fcf2ad767b2c8b536df1c83ab216a2b085c30412ce639d"
+        },
+        {
+          "path": "TRS_Standard/results/EEG_IJCAR_12/emmes-nonloop-ex7_3/emmes-nonloop-ex7_3-certificate.tex",
+          "sha256": "35fe386892eeeacda1a772a532ecbc91497936981ac2c1713533987f7765e5a1"
+        }
+      ]
+    },
+    {
+      "benchmark": "EEG_IJCAR_12/emmes-nonloop-ex7_4",
+      "primary_route": "A",
+      "technique": "Patterns",
+      "lead": "NTI list-growth argument",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/EEG_IJCAR_12/emmes-nonloop-ex7_4/emmes-nonloop-ex7_4-experiment-report.md",
+          "sha256": "6c21a618ddc1304e3d7e1ccbeaabf8b072bf2eeda1ed798312b415d8f4307ea0"
+        },
+        {
+          "path": "TRS_Standard/results/EEG_IJCAR_12/emmes-nonloop-ex7_4/emmes-nonloop-ex7_4-certificate.tex",
+          "sha256": "6b064afe359988ed3237b61348f807feb35ff24c5d628d7c889ed923935b8ab4"
+        }
+      ],
+      "assistant_contribution": "Formalized the argument using pattern rules in CPF."
+    },
+    {
+      "benchmark": "EEG_IJCAR_12/emmes-nonloop-ex7_8",
+      "primary_route": "C",
+      "technique": "Patterns",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/EEG_IJCAR_12/emmes-nonloop-ex7_8/emmes-nonloop-ex7_8-experiment-report.md",
+          "sha256": "6674cd4426d96d31ebfad09faf7d7eb364936e2a71e42fb2de66cfcc5fec6f51"
+        },
+        {
+          "path": "TRS_Standard/results/EEG_IJCAR_12/emmes-nonloop-ex7_8/emmes-nonloop-ex7_8-certificate.tex",
+          "sha256": "4df5b6bbfd454a1c53632383b721d4f7618d48f55fe49523b86a26ca9c1e9423"
+        }
+      ]
+    },
+    {
+      "benchmark": "EEG_IJCAR_12/emmes-nonloop-ex7_9",
+      "primary_route": "A",
+      "technique": "Patterns",
+      "lead": "NTI list-growth argument",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/EEG_IJCAR_12/emmes-nonloop-ex7_9/emmes-nonloop-ex7_9-experiment-report.md",
+          "sha256": "5c7a06a21f1a77540b53fb55dd8aa8db823f2b0348e2b8f48f82a555ac7cf649"
+        },
+        {
+          "path": "TRS_Standard/results/EEG_IJCAR_12/emmes-nonloop-ex7_9/emmes-nonloop-ex7_9-certificate.tex",
+          "sha256": "854107f3958a501d6e79502a6c918fed23356f09d0fdd9cb5370a3fd40bf1b28"
+        }
+      ],
+      "assistant_contribution": "Formalized the argument using pattern rules in CPF."
+    },
+    {
+      "benchmark": "EEG_IJCAR_12/velroyen-nonloop-AlternatingIncr_c",
+      "primary_route": "C",
+      "technique": "Patterns",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/EEG_IJCAR_12/velroyen-nonloop-AlternatingIncr_c/velroyen-nonloop-AlternatingIncr_c-experiment-report.md",
+          "sha256": "cc5f47245d0f467ee68bb7778fffad2a383ecc4d9050e1a39819a4ca5ccd5c2e"
+        },
+        {
+          "path": "TRS_Standard/results/EEG_IJCAR_12/velroyen-nonloop-AlternatingIncr_c/velroyen-nonloop-AlternatingIncr_c-certificate.tex",
+          "sha256": "51b8d2fa551e5e2df9141b667cdce9c43f2064091515abbf87380f8cec7f4655"
+        }
+      ]
+    },
+    {
+      "benchmark": "GTSSK07/cade04t",
+      "primary_route": "A",
+      "technique": "Conditional DP",
+      "lead": "AProVE + local",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/GTSSK07/cade04t/cade04t-experiment-report.md",
+          "sha256": "27aa74945030e7f317569d172ac23ee29ecd4a5680be7842801006642cc7cc2e"
+        },
+        {
+          "path": "TRS_Standard/results/GTSSK07/cade04t/cade04t-certificate.tex",
+          "sha256": "45cf25fd364fe5973ba9c58affb2cd0631a6437bffbc39c8ebfb95f53fa56e96"
+        }
+      ]
+    },
+    {
+      "benchmark": "GTSSK07/cade08",
+      "primary_route": "C",
+      "technique": "Conditional DP",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/GTSSK07/cade08/cade08-experiment-report.md",
+          "sha256": "b1d80650326a54a04b4059f2b1c2f93f00e5f8988412e7a0b8f73511d9b8ffbb"
+        },
+        {
+          "path": "TRS_Standard/results/GTSSK07/cade08/cade08-certificate.tex",
+          "sha256": "609279a6edb728129f1e446160d81f64adb3895183d93750b92f22fce6e3d11d"
+        }
+      ]
+    },
+    {
+      "benchmark": "GTSSK07/cade12t",
+      "primary_route": "A",
+      "technique": "Conditional DP",
+      "lead": "AProVE + local",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/GTSSK07/cade12t/cade12t-experiment-report.md",
+          "sha256": "c3f4f88ff9897aabcef5ee18c022b7e067ec56a56dab382ddcddfd15a3c78a64"
+        },
+        {
+          "path": "TRS_Standard/results/GTSSK07/cade12t/cade12t-certificate.tex",
+          "sha256": "abf489cd516ceb40096d5c4e9371bf8b466f6bf622495e7767045f74d770e351"
+        }
+      ]
+    },
+    {
+      "benchmark": "GTSSK07/cade17",
+      "primary_route": "C",
+      "technique": "Conditional DP",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/GTSSK07/cade17/cade17-experiment-report.md",
+          "sha256": "b1e16d0e6147eed141376d5a1014e9ae51db8a6177be46def2c4baacd10f4f2f"
+        },
+        {
+          "path": "TRS_Standard/results/GTSSK07/cade17/cade17-certificate.tex",
+          "sha256": "ec32d2c6612cbad83610cb7a4526726bc6ccd30a9413009e865fb23145505e3e"
+        }
+      ]
+    },
+    {
+      "benchmark": "Secret_06_TRS/3",
+      "primary_route": "A",
+      "technique": "Labelling, DP",
+      "lead": "AProVE + local",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/Secret_06_TRS/3/3-experiment-report.md",
+          "sha256": "3df4984a4a30e5328774412b42255bea0b1ae5c8c83e0bbc85240a1789a21033"
+        },
+        {
+          "path": "TRS_Standard/results/Secret_06_TRS/3/3-certificate.tex",
+          "sha256": "c712fcd50f017378573a5aeb8a480eef85debaaab40028f3962ee39d56a5836d"
+        }
+      ]
+    },
+    {
+      "benchmark": "Secret_07_TRS/aprove03",
+      "primary_route": "C",
+      "technique": "Conditional DP",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/Secret_07_TRS/aprove03/aprove03-experiment-report.md",
+          "sha256": "4c3b2374e1ee75257bcf03ec14f7e4977ee904165a7d5144abce6c1775b7abc2"
+        },
+        {
+          "path": "TRS_Standard/results/Secret_07_TRS/aprove03/aprove03-certificate.tex",
+          "sha256": "8040c247370152af41be766950dc058002864c00a3d4bf564c016e31b4bb7a4e"
+        }
+      ]
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_complete-noand_FR",
+      "primary_route": "C",
+      "technique": "Automaton",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_complete-noand_FR/LISTUTILITIES_complete-noand_FR-experiment-report.md",
+          "sha256": "370dbadef6db7735e74fb54dcc29748fa02cba4eb205221e842855cb3786a81e"
+        },
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_complete-noand_FR/LISTUTILITIES_complete-noand_FR-certificate.tex",
+          "sha256": "251bec79bd73b8489f4bf92f5fc14d3ad20ac9888157a2fe5981b4da0607f157"
+        }
+      ]
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_complete-noand_Z",
+      "primary_route": "C",
+      "technique": "Automaton",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_complete-noand_Z/LISTUTILITIES_complete-noand_Z-experiment-report.md",
+          "sha256": "69674f8d5b8fc6e35cf913a04b456d481c2644634baa66ddd0bec0f3b5eb8b6f"
+        },
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_complete-noand_Z/LISTUTILITIES_complete-noand_Z-certificate.tex",
+          "sha256": "3ccaa0f94618ef36bd2496f03e7fa982ab93b59543ebab7fe01c4635045e1779"
+        }
+      ]
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_complete_FR",
+      "primary_route": "C",
+      "technique": "Automaton",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_complete_FR/LISTUTILITIES_complete_FR-experiment-report.md",
+          "sha256": "e53aed8d8d4966b851562c7fbb9d6b96c53df0698076bc52f6ffdc5575bc978f"
+        },
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_complete_FR/LISTUTILITIES_complete_FR-certificate.tex",
+          "sha256": "abff9085be4249ccf2c0d4396f67ad26e065ab8f7b80c4ed169aa9fa6e8e5792"
+        }
+      ]
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_complete_Z",
+      "primary_route": "C",
+      "technique": "Automaton",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_complete_Z/LISTUTILITIES_complete_Z-experiment-report.md",
+          "sha256": "480936afd629bb952b4cc3ffac0df17a1e805f93cc7662fccb81f0522e486938"
+        },
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_complete_Z/LISTUTILITIES_complete_Z-certificate.tex",
+          "sha256": "189fa6720d4d46e4b001b0acb44bfb2f1a449af12756ebf1017fdaee5cf28abc"
+        }
+      ]
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_nokinds-noand_FR",
+      "primary_route": "C",
+      "technique": "Automaton",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_nokinds-noand_FR/LISTUTILITIES_nokinds-noand_FR-experiment-report.md",
+          "sha256": "d58f32b96b6e1e2c600622737015f8ff2ff591e96792907e966b05626d0da4ca"
+        },
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_nokinds-noand_FR/LISTUTILITIES_nokinds-noand_FR-certificate.tex",
+          "sha256": "23350dc1398b10962a3e9e4811a2444066219f47cad6629a9356fccef81c4e3a"
+        }
+      ]
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_nokinds-noand_Z",
+      "primary_route": "C",
+      "technique": "Automaton",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_nokinds-noand_Z/LISTUTILITIES_nokinds-noand_Z-experiment-report.md",
+          "sha256": "10f2a0191a2ea866dc3995147d61a69a0541d8943ceb1a4f46f58b7b3fd0170f"
+        },
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_nokinds-noand_Z/LISTUTILITIES_nokinds-noand_Z-certificate.tex",
+          "sha256": "ef568bea0d3ff626549950a3d9d1574bbf80f7821cbf4005dc41605aa351b5f1"
+        }
+      ]
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_nokinds_FR",
+      "primary_route": "C",
+      "technique": "Automaton",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_nokinds_FR/LISTUTILITIES_nokinds_FR-experiment-report.md",
+          "sha256": "9cf6b41db48d78a5f5dd2d1666453b668a8bbfc514094daca171b84860366c2b"
+        },
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_nokinds_FR/LISTUTILITIES_nokinds_FR-certificate.tex",
+          "sha256": "6bdb652061d6bf6aee20e635faaf39994522416831f3d1b79a6ede8307f9f1a6"
+        }
+      ]
+    },
+    {
+      "benchmark": "Transformed_CSR_04/LISTUTILITIES_nokinds_Z",
+      "primary_route": "C",
+      "technique": "Automaton",
+      "lead": "Local / transfer",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_nokinds_Z/LISTUTILITIES_nokinds_Z-experiment-report.md",
+          "sha256": "bdf94ec3230b687e8cfa2d144a08ddad144b46d4632b953cd997e4da2d8e2fee"
+        },
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/LISTUTILITIES_nokinds_Z/LISTUTILITIES_nokinds_Z-certificate.tex",
+          "sha256": "89a2427c9c688b072196d526b538053562aeec3b628660bbd4e8349e9048f754"
+        }
+      ]
+    },
+    {
+      "benchmark": "Transformed_CSR_04/OvConsOS_complete_FR",
+      "primary_route": "A",
+      "technique": "Loop",
+      "lead": "NTI cycle",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/OvConsOS_complete_FR/OvConsOS_complete_FR-experiment-report.md",
+          "sha256": "4c2202564e40720c05de9b924bf21ec1212059722778bc571434d28f3053805f"
+        },
+        {
+          "path": "TRS_Standard/results/Transformed_CSR_04/OvConsOS_complete_FR/OvConsOS_complete_FR-certificate.tex",
+          "sha256": "fc6544c95b036f41d5d8cc8fa46be05c46faef1fccd67dc33405bdc06b6fcb45"
+        }
+      ]
+    },
+    {
+      "benchmark": "Zantema_05/z17",
+      "primary_route": "A",
+      "technique": "Labelling, DP",
+      "lead": "AProVE + local",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/Zantema_05/z17/z17-experiment-report.md",
+          "sha256": "f179ae6e6ce338940a628613aba9369b75d421425752443d74353c2f07a9b4f9"
+        },
+        {
+          "path": "TRS_Standard/results/Zantema_05/z17/z17-certificate.tex",
+          "sha256": "f535b27e56908e7e5d2cbc341bdda0a895cd72ad4a2e0ad6769944efc7be3ba1"
+        }
+      ]
+    },
+    {
+      "benchmark": "Zantema_05/z20",
+      "primary_route": "A",
+      "technique": "Labelling, DP",
+      "lead": "AProVE + local",
+      "sources": [
+        {
+          "path": "TRS_Standard/results/Zantema_05/z20/z20-experiment-report.md",
+          "sha256": "e0afacf337bfe8a14bda84e7591fc314d10d193799be247cd120b93dc06f0e7d"
+        },
+        {
+          "path": "TRS_Standard/results/Zantema_05/z20/z20-certificate.tex",
+          "sha256": "0a3a4d166d05312a3fdd79a936a3dc472767aa203e0646fa765b974701ec5798"
+        }
+      ]
+    }
+  ],
+  "episode_sources": [
+    {
+      "path": "TRS_Standard/results/session-2026-10-18-beerendonk-phase/session-report.md",
+      "sha256": "6a3b7351097634b295acab4fdf846bfb56db4fce5aefd4029b12b916da2a08c9",
+      "content": "# Beerendonk/21: certified native phase relation and termination\n\n## Result and reconstructed state\n\n**Beerendonk_07/21.ari is proved-terminating under unrestricted rewriting on all finite terms.** CeTA 3.9 accepts the complete fifteen-rule original input with no input strategy, assumptions or unknown proofs. Original SHA-256: `f69814751a6b6d70f37e2d35ed183879c00da54bf4d88162f0be54cb1e071833`. The standalone English transcription compiled. A nontermination witness is not applicable.\n\nAt resumption, the exact supplied HTML snapshot selected 86 MAYBE inputs: 8 proved-terminating, 7 proved-nonterminating, 71 unresolved, no blocked/not-attempted inputs. All fifteen earlier final CPFs reaccepted unchanged. Their required transcriptions, validation logs and seven nontermination witnesses are present and preserved; prior compilation/semantic-witness evidence was reused, not invented or rerun. No established original was missing a required deliverable in the file audit. [Initial audit](initial-audit.json), [report index](reconstructed-report-index.json), [preserved validations](preserved-validation.json).\n\nThe latest divhard report isolates an independent Peano-counter/tag domain obligation: guards and paired witness equations do not imply it, and the unrestricted evaluator bridge has an accepted equational disproof. That exact failed bridge was not repeated. Beerendonk/21's phase-aware equality/comparison relation was the other explicitly documented promising lead. Its previous fixed-z strict ranks had concrete countermodels. Tpa4, ex07 and thiemann21 remain on hold and were not searched. The Yices/disabled-processor limitations in older reports are historical tool limitations, not a new blocker or an argument about the TRSs.\n\n**New global totals: 9 terminating, 7 nonterminating, 70 unresolved, 0 blocked, 0 not-attempted.**\n\n## New research and exact argument\n\nTwo actual AProVE executions used a new local equality-first induction schedule, preserving atomic rewrite/polynomial premises. Their limits were 150 s internal, 180 s external, 1536 MiB heap, one producer at a time. The first used preceding/following contexts 1/2 and induction depth 4; the second used 1/1 and depth 1 to reduce proof size. Both returned YES quickly, but both raw converted proofs and their initial conservative pruning were rejected. Their output alone establishes no result. [First command/output](aprove-eq-first-1-2-4.json), [smaller command/output](aprove-eq-first-1-1-1.json).\n\nThe decisive manual construction closes the native conditional leaves expressing `eq(u,v)->*true`, `gr(u,w)->*true`, and `gr(s^k(v),w)->*false`, for k=0 or 1. Induction on the original eq evaluation synchronizes the recursive gr steps; two actual hypothesis-use inferences close the recursive cases. Every helper rule case and all normal-form/constructor side conditions remain checked by CeTA. In particular the old guard is evaluated before the predecessor result is used: the proof never identifies the old argument with its predecessor.\n\nThe full original prefix proves an innermost switch through the locally confluent overlay check, generates all twelve DPs, splits the graph and retains exactly the twelve helper rules for the main three-pair component. A manually chosen constant marked interpretation eliminates only the false-to-cond1 return pair. Both marked symbols have value 0, the proof-only bound is -1, s and p are identity interpretations and the other ordinary symbols have value 0. This is a native conditional non-infiniteness argument: strictness is vacuous on the two impossible BCA/ACA contexts, not an unconditional 0>0 claim. Fourteen unconditional bound/weak trees simplify safely.\n\nThe remaining cond2 self pair is closed by native narrowing of its guard into all three gr cases, three predecessor rewrites, third-argument subterm descent on the successor branches and an acyclic false-guard branch. An initial rewrite serializer used a renamed p rule where the checker requires the exact ordinary-rule entry; its rejected file is retained. The corrected complete 12,482,932-byte proof accepts. The shorter context and manual interpretation then produce the final **697,911-byte** proof, also accepted. [Manual induction builder](native_phase.py), [self-pair closure](finish_self.py), [compact construction](compact.py), [safe pruning](prune.py).\n\nCPF conversion complements only the processor lists whose semantics require removed rather than retained pairs. The research cache wrapper is removed only after exact incoming/child DP equality under explicit marked-symbol renaming. The final metadata credits the local construction and AProVE scaffold and removes the producer's placeholder person and obsolete unknown-step statistics. Revalidation follows that metadata edit.\n\n## Final artifacts, validation and controls\n\n- [Final CPF](../Beerendonk_07/21/21-certificate.cpf.xml), SHA-256 `956ad996c9930fea32a9d23cd6bf61e8c3044882cecae27a5d35821aac695b71`.\n- [Final exact validation log](../Beerendonk_07/21/21-certificate-validation.log): `/private/tmp/termcomp-ceta-3.9 --property SN --answer YES <absolute-final-file>`, version 3.9, explicit CERTIFIED, exit 0. Executable SHA-256 `d42289103b388be00b4d38fa15789fd5a3ff247d6c5dff0fd00ff59a512111ab`. The log retains the complete command, cwd, stdout/stderr and hashes.\n- [Input correspondence](input-correspondence-audit.json): exactly all fifteen original rules, original order and arities, unrestricted input and SN/YES; no assumptions or unknown nodes.\n- [English transcription](../Beerendonk_07/21/21-certificate.tex), [compilation and proof-data audit](input-and-transcription-audit.json), [actual desktop compiler response](desktop-compiler-result.json). It transcribes every original rule and DP, all graph components, sixteen conditional constraints/eight context sequences, interpretations, native induction cases, guard narrowing and subterm completion. Two formatting/math-delimiter repairs preceded successful compilation.\n- [Three negative controls](negative-controls.json) reject removing the proved innermost switch, removing a recursive hypothesis-use inference, or omitting the successor/successor guard branch. These are controls of this certificate, not nontermination results.\n- [All new exact validations](new-certificate-validations.json); [all fifteen preceding original revalidations](preserved-validation.json). The large and compact accepted session files are retained as construction history. Failed files remain explicitly experimental. No auxiliary-only claim is counted as an original success.\n\n## Effort and tool attribution\n\nStart: 18 October 2026 at 19:40:06 UTC / 23:40:06 Indian/Reunion. User ceiling: 7200 s including validation and reports; 1200 s reserved for closing work. This session set a 4200 s research ceiling for the chosen benchmark rather than carrying forward an obsolete first-pass limit. Conservatively charging all time from initial reading through final CPF acceptance gives **437.827 s**. Both solver calls and manual design are within that interval. Stopped research after the complete result; unused time need not be consumed. Actual total duration is recorded in [final audit](final-audit.json). [Limits and initial hashes](run-limits-and-preservation.json), [research stop](research-stop.json).\n\n**Execution:** AProVE ran twice for search; Python performed construction/audits; javac compiled local Java extensions; CeTA independently checked proofs; the desktop LaTeX compiler compiled the transcription. **Code inspection:** primary CeTA Isabelle sources and earlier local Java/Python builders were read; no AProVE implementation source or bytecode was inspected anew. **Documentation consultation:** supplied category/certificate/project references, official local minus-conditional example and existing reports. **Reuse:** previous checked conversion infrastructure, thiemann20 induction scheduling, generic native inference builders and earlier rejected Beerendonk data. **NTI was not rerun and has no decisive role** in the new proof. Standalone SMT/SAT execution is not claimed; AProVE engine requests are distinguished from separate execution evidence. [Exact tools, paths, hashes and activity distinctions](tools-and-sources-provenance.json), [compiler/runtime commands](runtime-and-javac-provenance.json).\n\n## Point of resumption\n\nBeerendonk/21 is complete: do not resume its rejected rank searches or leave it in the unresolved queue. Preserve all sixteen final original proofs and deliverables. Divhard remains the active documented lead: carry a genuine constructor-domain invariant through the original-to-evaluator relation before attempting the restricted induction/native composition; preserve distinct subtraction witnesses and all guards. The new Beerendonk native case/induction pattern can guide construction, but is not an imported theorem about divhard. If no supported domain transfer emerges, use a bounded, structurally different first-argument cancellation argument for tpa07 or inspect gcdhard's residual SCC. EEG ex7_5/ex7_6 still require proper-list-sensitive universal transfer; ex06 and Various retain their recorded unresolved boundaries. Do not repeat unchanged failed searches. Tpa4, ex07 and thiemann21 remain on hold.\n\n## Closing audit\n\nCompleted in 736.483 s from the initial tool timestamp, below the 7200 s ceiling. All 86 selected inputs and all fifteen earlier final certificate/LaTeX/witness files are unchanged. The verified CeTA reference has only the documented accepted-example appendix. All 55 required artifacts for the sixteen established originals are present (48 CPF/TeX/log files and seven witnesses); no missing deliverable is recorded. New proof/input/transcription hashes and report links pass the final audit.\n"
+    },
+    {
+      "path": "TRS_Standard/results/session-2026-10-18-beerendonk-phase/tools-and-sources-provenance.json",
+      "sha256": "e486b9188a1ebf075906a07ada57fb417611f523df524dd370528a415d36ce31",
+      "content": "{\n  \"execution\": {\n    \"AProVE\": {\n      \"version\": \"Dissertation-Kassing commit 36941ad57225c83ee6bc742d07e29a9651991678\",\n      \"jar\": \"/private/tmp/termcomp-aprove.jar\",\n      \"sha256\": \"ea4e9a0e5d491cea962a142aa83a851122e600697e96dcce33c48851b59e1035\",\n      \"runs\": [\n        \"aprove-eq-first-1-2-4.json\",\n        \"aprove-eq-first-1-1-1.json\"\n      ],\n      \"purpose\": \"Two actual proof searches with a locally compiled equality-first native induction schedule, contexts 1/2 depth 4 and contexts 1/1 depth 1. Both producer YES outputs reject before manual repair. The scaffold and finite cases contribute to the final accepted proof.\"\n    },\n    \"CeTA\": {\n      \"version\": \"3.9\",\n      \"executable\": \"/private/tmp/termcomp-ceta-3.9\",\n      \"sha256\": \"d42289103b388be00b4d38fa15789fd5a3ff247d6c5dff0fd00ff59a512111ab\",\n      \"purpose\": \"Independent final SN/YES certification, experimental diagnostics, negative controls and preservation rechecks\",\n      \"evidence\": [\n        \"preserved-validation.json\",\n        \"new-certificate-validations.json\",\n        \"negative-controls.json\",\n        \"../Beerendonk_07/21/21-certificate-validation.log\"\n      ]\n    },\n    \"Python\": \"Executed local construction, exact polynomial pruning, original-input/hash checks, XML audits and report generation. See saved scripts, runtime-and-javac-provenance.json and validation records.\",\n    \"Java compiler\": \"javac executed to build PhaseConstraints and PhaseInduction. Exact invocation, version and outputs are in runtime-and-javac-provenance.json.\",\n    \"LaTeX compiler\": \"Desktop compile_latex_document executed: two failed compilations repaired, then success. Exact final tool response saved in desktop-compiler-result.json.\",\n    \"PDF reader\": \"Bundled Python/pypdf executed to read the supplied category definition, Chapter 2 including full rewriting and TRS Standard. No outside category definition substituted.\"\n  },\n  \"code_inspection\": [\n    {\n      \"path\": \"/private/tmp/termcomp-ceta-src/CeTA-3.9/thys/Proof_Checker/CPF_Proof_Parser.thy\",\n      \"sha256\": \"d7a061e71b16bd25e391a87fbf0540551e55e75917f8ba4718d2fbc85eeaa58b\",\n      \"version\": \"CeTA/IsaFoR 3.9 official local source distribution\",\n      \"activity\": \"Isabelle source read; conditional inference semantics, native parser and narrowing checks\"\n    },\n    {\n      \"path\": \"/private/tmp/termcomp-ceta-src/CeTA-3.9/thys/Proof_Checker/Check_Termination.thy\",\n      \"sha256\": \"5a4e92b79b6370621720168c4666ed6c6040c90635c2901228fbd6fed55151dc\",\n      \"version\": \"CeTA/IsaFoR 3.9 official local source distribution\",\n      \"activity\": \"Isabelle source read; conditional inference semantics, native parser and narrowing checks\"\n    },\n    {\n      \"path\": \"/private/tmp/termcomp-ceta-src/CeTA-3.9/thys/Termination_and_Complexity/Bounded_Increase.thy\",\n      \"sha256\": \"c616fa8e32e85eac0851655fc51d0d5fe7d3e158630cf60c4e88686f35b1fef1\",\n      \"version\": \"CeTA/IsaFoR 3.9 official local source distribution\",\n      \"activity\": \"Isabelle source read; conditional inference semantics, native parser and narrowing checks\"\n    },\n    {\n      \"path\": \"/private/tmp/termcomp-ceta-src/CeTA-3.9/thys/Termination_and_Complexity/Bounded_Increase_Impl.thy\",\n      \"sha256\": \"0eeca1348966fc9c67218d0a22f289145c1c40b99e7d56fa4ba7ae464d563377\",\n      \"version\": \"CeTA/IsaFoR 3.9 official local source distribution\",\n      \"activity\": \"Isabelle source read; conditional inference semantics, native parser and narrowing checks\"\n    },\n    {\n      \"path\": \"/private/tmp/termcomp-ceta-src/CeTA-3.9/thys/Termination_and_Complexity/Narrowing_Impl.thy\",\n      \"sha256\": \"ca2956f56c2fed3f2e8eaa0cc1dcb3e549ba16273711e2359b30321bf562301e\",\n      \"version\": \"CeTA/IsaFoR 3.9 official local source distribution\",\n      \"activity\": \"Isabelle source read; conditional inference semantics, native parser and narrowing checks\"\n    },\n    {\n      \"path\": \"results/session-2026-10-17-broad-root-labeling/conversion_common.py\",\n      \"sha256\": \"0222c88ff0e2d9d66aa11fb4de1e309d37462e346e23b58eca36cd18e78fbf8d\",\n      \"activity\": \"Earlier local Java/Python source read and reused/adapted; not AProVE implementation source\"\n    },\n    {\n      \"path\": \"results/session-2026-10-18-broad-resumption/prune_left.py\",\n      \"sha256\": \"10d8160f64206b04879282f4ef6630de2e902d7090a275dbe36a38c3870adcb8\",\n      \"activity\": \"Earlier local Java/Python source read and reused/adapted; not AProVE implementation source\"\n    },\n    {\n      \"path\": \"results/session-2026-10-17-thiemann20-native-import/SyncInduction.java\",\n      \"sha256\": \"8fc51c67db5463a849731bd9f76538898185f2e65e897da022ac7242e949cc4b\",\n      \"activity\": \"Earlier local Java/Python source read and reused/adapted; not AProVE implementation source\"\n    },\n    {\n      \"path\": \"results/session-2026-10-17-thiemann20-native-import/SynchronizedConstraints.java\",\n      \"sha256\": \"73f4230e201dae05c2c7c538676c7aded67618ce14f900c67babf6a23659dc7f\",\n      \"activity\": \"Earlier local Java/Python source read and reused/adapted; not AProVE implementation source\"\n    },\n    {\n      \"path\": \"results/session-2026-10-17-broad-root-labeling/aprove/verification/dpframework/DPConstraints/SyncUse.java\",\n      \"sha256\": \"87299f8c81b91944c1bf9540c187b67504002f00f7ff87cbff4b16657bf1334d\",\n      \"activity\": \"Earlier local Java/Python source read and reused/adapted; not AProVE implementation source\"\n    },\n    {\n      \"path\": \"results/session-2026-10-17-broad-root-labeling/aprove/verification/dpframework/DPConstraints/StopOnPolynomial.java\",\n      \"sha256\": \"ce17cab8ead8046760c3974932a7d02e4c6087e6f708d28c1a1e6a963e46e80f\",\n      \"activity\": \"Earlier local Java/Python source read and reused/adapted; not AProVE implementation source\"\n    },\n    {\n      \"path\": \"results/session-2026-10-18-tpa4-recursive-D/build_recursive.py\",\n      \"sha256\": \"1be1769a2fbd575102b16884c58ec6efcb9d58ff9c3b55388e665255b8b434f8\",\n      \"activity\": \"Earlier local Java/Python source read and reused/adapted; not AProVE implementation source\"\n    },\n    {\n      \"path\": \"results/session-2026-10-18-tpa4-successor-E/build_successor.py\",\n      \"sha256\": \"3aae4fd24d8889886c2fa097d017c03d432a6a855efb8f9c0456da338878872a\",\n      \"activity\": \"Earlier local Java/Python source read and reused/adapted; not AProVE implementation source\"\n    },\n    {\n      \"path\": \"results/session-2026-10-16/trs.py\",\n      \"sha256\": \"c07f7bc82ad80a576555b710ec14733979356bfc709f7fc8fa6969869d930758\",\n      \"activity\": \"Earlier local Java/Python source read and reused/adapted; not AProVE implementation source\"\n    }\n  ],\n  \"documentation_consultation\": [\n    \"CONTEXT.md\",\n    \"ceta-reference.md\",\n    \"../termcomp-reference.pdf, Chapter 2 (especially 2.3.2 and 2.5.1)\",\n    \"/private/tmp/termcomp-ceta-src/CeTA-3.9/examples/minus_cond.proof.xml\",\n    \"Existing inventory, summary and linked experiment/session reports\"\n  ],\n  \"reuse\": [\n    \"Historical rejected Beerendonk candidate and countermodels from session-2026-10-18-broad-resumption guided the new phase relation.\",\n    \"Accepted thiemann20 and conditional/narrowing CPF examples supplied syntax and checked applicability patterns.\",\n    \"Earlier tpa4 native construction code was inspected only as generic inference infrastructure; no held tpa4 proof search or certificate was modified.\"\n  ],\n  \"not_performed\": {\n    \"NTI\": \"No solver execution, code inspection or documentation consultation anew; no decisive contribution to this result. Historical attempted role remains recorded.\",\n    \"AProVE implementation inspection\": \"No new AProVE implementation source reading or bytecode disassembly. Local extension source inspection is recorded separately.\",\n    \"Standalone SMT/SAT\": \"No independent Z3/MiniSat/SAT4J CLI execution. AProVE requests MiniSat polynomial and SAT4J subterm engines; no independent child execution trace is claimed.\",\n    \"Nontermination witnesses\": \"None generated: the new result is termination.\"\n  }\n}\n"
+    },
+    {
+      "path": "TRS_Standard/results/session-2026-10-18-beerendonk-phase/eq-first-1-1-1-native-experimental.cpf.validation.json",
+      "sha256": "22d4577e90cd85d805d6af0f40e745157ad151253f9b48458957951225c61ba5",
+      "content": "{\n  \"timestamp_utc\": \"2026-10-18T19:45:55.619896+00:00\",\n  \"scope\": \"Exact full original unrestricted TRS; left-shallow native conditional candidate; no unknown proof or assumptions\",\n  \"command\": [\n    \"/private/tmp/termcomp-ceta-3.9\",\n    \"--property\",\n    \"SN\",\n    \"--answer\",\n    \"YES\",\n    \"/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/session-2026-10-18-beerendonk-phase/eq-first-1-1-1-native-experimental.cpf.xml\"\n  ],\n  \"cwd\": \"/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard\",\n  \"version\": \"3.9\",\n  \"executable_sha256\": \"d42289103b388be00b4d38fa15789fd5a3ff247d6c5dff0fd00ff59a512111ab\",\n  \"benchmark_sha256\": \"f69814751a6b6d70f37e2d35ed183879c00da54bf4d88162f0be54cb1e071833\",\n  \"certificate_sha256\": \"c615eda146f707c7099fc49bac269e5ac43150cf5d5f847cbe3594a733f0762a\",\n  \"exit_code\": 1,\n  \"stdout\": \"REJECTED\\n\",\n  \"stderr\": \"1: error below the switch to innermost\\n1.1: error below switch to dependency pairs\\n1.1.1: error below the dependency graph processor\\n1.1.1.1: error below the usable rules processor\\n1.1.1.1.1: error when applying the generic reduction pair processor to the DP problem\\npairs:\\n\\ncond1#(true, x, y, z) -> cond2#(gr(y, z), x, y, z)\\ncond2#(true, x, y, z) -> cond2#(gr(y, z), p(x), p(y), z)\\ncond2#(false, x, y, z) -> cond1#(and(eq(x, y), gr(x, z)), x, y, z)\\nrules:\\n\\nand(true, true) -> true\\nand(false, x) -> false\\nand(x, false) -> false\\neq(0, 0) -> true\\neq(s(x), 0) -> false\\neq(0, s(x)) -> false\\neq(s(x), s(y)) -> eq(x, y)\\ngr(0, x) -> false\\ngr(s(x), 0) -> true\\ngr(s(x), s(y)) -> gr(x, y)\\np(0) -> 0\\np(s(x)) -> x\\nQ-component:\\nand(true, true)\\nand(false, x)\\nand(x, false)\\ncond1(true, x, y, z)\\ncond2(true, x, y, z)\\ncond2(false, x, y, z)\\neq(0, 0)\\neq(s(x), 0)\\neq(0, s(x))\\neq(s(x), s(y))\\ngr(0, x)\\ngr(s(x), 0)\\ngr(s(x), s(y))\\np(0)\\np(s(x))\\n(minimal)\\n(normal form substitutions)\\ncould not apply the bounded increase processor with the following\\npolynomial interpretation\\nPol(c/0) = -1\\nPol(cond2#/4) = -1*xx_0 + 2*xx_3\\nPol(cond1#/4) = 3*xx_0 + 2*xx_3\\nPol(true/0) = 0\\nPol(gr/2) = 0\\nPol(p/1) = 0\\nPol(false/0) = 0\\nPol(and/2) = 3*xx_1\\nPol(eq/2) = 0\\nPol(0/0) = 2\\nPol(s/1) = 2*xx_0 + 3\\nproblem when simplifying conditional constraints\\nproblem in final constraint: it is neither a condition nor an implification of two conditions, but it is\\n(p(x0) = x3 => cond2#(true, x3, s(x160), 0) >= c)\\n\"\n}\n"
+    },
+    {
+      "path": "TRS_Standard/results/session-2026-10-18-beerendonk-phase/proof-delivery.json",
+      "sha256": "e01cc0643ab24de1fab2cf7f761c7cc9dfa67170e0eb414b63a0af8a649f3402",
+      "content": "{\n  \"final_validation\": {\n    \"timestamp_utc\": \"2026-10-18T19:47:23.827354+00:00\",\n    \"scope\": \"Complete original fifteen-rule unrestricted TRS, independently accepted termination proof\",\n    \"command\": [\n      \"/private/tmp/termcomp-ceta-3.9\",\n      \"--property\",\n      \"SN\",\n      \"--answer\",\n      \"YES\",\n      \"/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard/results/Beerendonk_07/21/21-certificate.cpf.xml\"\n    ],\n    \"cwd\": \"/Users/etiennepayet/Recherche/LLM-TermCOMP/TRS_Standard\",\n    \"version\": \"3.9\",\n    \"executable_sha256\": \"d42289103b388be00b4d38fa15789fd5a3ff247d6c5dff0fd00ff59a512111ab\",\n    \"benchmark_sha256\": \"f69814751a6b6d70f37e2d35ed183879c00da54bf4d88162f0be54cb1e071833\",\n    \"certificate_sha256\": \"956ad996c9930fea32a9d23cd6bf61e8c3044882cecae27a5d35821aac695b71\",\n    \"exit_code\": 0,\n    \"stdout\": \"CERTIFIED\\n\",\n    \"stderr\": \"\"\n  },\n  \"final_size_bytes\": 697911,\n  \"accepted_large_candidate_bytes\": 12482932,\n  \"negative_controls_rejected\": 3,\n  \"transcription_status\": \"compiled\",\n  \"transcription_sha256\": \"946719b6f58e8d82d326155c0ca111eabb508364baf4a39b74b8bff8d290e06b\"\n}\n"
+    }
+  ],
+  "route_definitions": {
+    "A": "Certificate obtained using an analyzer's proof or argument.",
+    "C": "Certificate constructed without directly reusing an analyzer's proof or argument.",
+    "R": "Existing certificate reused unchanged."
+  }
+}
