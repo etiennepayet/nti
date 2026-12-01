@@ -28,6 +28,7 @@ import java.util.Set;
 
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.patternunfolding.PatternRuleTrs;
+import fr.univreunion.nti.program.trs.patternunfolding.PatternRuleTrsProvenance;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Position;
@@ -105,7 +106,7 @@ final class Prop9PatternRuleTrsProducer {
 	 * @param candidateSubterm the candidate subterm at {@code position}
 	 * @return the produced pattern rule, or <code>null</code> if the candidate fails
 	 */
-	private static PatternRuleTrs tryBuildAt(
+	static PatternRuleTrs tryBuildAt(
 			RuleTrs firstRule,
 			RuleTrs secondRule,
 			Position position,
@@ -152,7 +153,7 @@ final class Prop9PatternRuleTrsProducer {
 						analysis.sigma().deepCopy(copies),
 						analysis.mu().deepCopy(copies)),
 				SimplePatternTerm.tryBuild(contextVariable, rho, nu),
-				0);
+				0, PatternRuleTrsProvenance.proposition9(firstRule, secondRule, position));
 	}
 
 	/** Analyzes one candidate subterm and computes sigma, mu, and context c. */

@@ -19,6 +19,8 @@
 
 package fr.univreunion.nti;
 
+import java.nio.file.Path;
+
 import fr.univreunion.nti.program.Verbosity;
 
 /**
@@ -55,6 +57,9 @@ final class OptionsParser {
 	 */
 	private int nbIte = Options.DEFAULT_NB_ITE;
 
+	/** Optional JSON witness destination. */
+	private String witnessJsonPath;
+
 	/**
 	 * Builds options for NTI from an array of strings passed
 	 * on the command-line.
@@ -66,12 +71,18 @@ final class OptionsParser {
 		for (String arg : args)
 			this.parseArgument(arg);
 
+		if (this.witnessJsonPath != null &&
+				(this.action != NtiAction.PROVE_TERM || this.fileName == null))
+			throw new IllegalStateException(
+					"-witness-json requires an input file and the -prove action (the default)");
+
 		return new Options(
 				this.fileName,
 				this.action,
 				this.verbosity,
 				this.pathToCti,
-				this.nbIte);
+				this.nbIte,
+				this.witnessJsonPath);
 	}
 
 	/**
@@ -150,6 +161,16 @@ final class OptionsParser {
 	 * @return <code>true</code> if the argument has been parsed as an option
 	 */
 	private boolean parseOption(String actionOption, String value) {
+		if ("-witness-json".equals(actionOption)) {
+			if (value == null || value.isBlank())
+				throw new IllegalStateException(
+						"-witness-json requires a non-blank path: -witness-json=path");
+			if (this.witnessJsonPath != null)
+				throw new IllegalStateException("only one -witness-json destination is allowed");
+			Path.of(value); // Reject invalid paths before reading the program.
+			this.witnessJsonPath = value;
+			return true;
+		}
 		if ("-vv".equals(actionOption)) {
 			requireNoValue(actionOption, value);
 			this.verbosity = Verbosity.VERY_VERBOSE;

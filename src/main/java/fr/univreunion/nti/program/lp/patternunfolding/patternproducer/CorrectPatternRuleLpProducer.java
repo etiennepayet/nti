@@ -225,7 +225,8 @@ public final class CorrectPatternRuleLpProducer {
 		Function u2 = r2.getHead();
 		Function v2 = r2.getBody(0);
 
-		return Prop2PatternFactSearch.tryBuild(u1, u2, v2);
+		PatternRuleLp result = Prop2PatternFactSearch.tryBuild(u1, u2, v2);
+		return result == null ? null : result.withProposition2Fact(r1, r2);
 	}
 
 	/**
@@ -269,7 +270,8 @@ public final class CorrectPatternRuleLpProducer {
 		Function u2 = r2.getHead();
 		Function v2 = r2.getBody(0);
 
-		return ContextShiftPatternFactSearch.tryBuild(u1, u2, v2);
+		PatternRuleLp result = ContextShiftPatternFactSearch.tryBuild(u1, u2, v2);
+		return result == null ? null : result.withContextShiftFact(r1, r2);
 	}
 
 	/**

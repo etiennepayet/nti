@@ -20,13 +20,19 @@
 package fr.univreunion.nti.program.trs.prooftech;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import fr.univreunion.nti.program.AnalysisContext;
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.Proof;
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.OriginalTrsRules;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Position;
@@ -1155,8 +1161,54 @@ public class TechGuardedUnaryCounterGrowth implements ProofTechnique {
 			Term result,
 			List<RewriteStep> steps) {}
 
+	/**
+	 * Numbers an action by identity in the original input TRS.
+	 *
+	 * @param original the original input TRS
+	 * @param rule the matched rule
+	 * @param position the one-based witness position, or {@code any}
+	 * @return the numbered action
+	 * @throws IllegalArgumentException if the rule is absent from the input
+	 */
+	private static WitnessAction action(Trs original, NumberedRule rule, String position) {
+		return new WitnessAction(OriginalTrsRules.numberOf(original, rule.rule()), position);
+	}
+
+	/**
+	 * A countdown followed by a reset to two larger equal counters.
+	 *
+	 * @param witness the recognized schema and its replayed first phase
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
 	private record CountdownArgument(
 			CountdownWitness witness) implements Argument {
+
+		/**
+		 * Exports decrement and reset blocks, repeated {@code n} and once.
+		 * From {@code W_n}, for {@code n >= 1}, this reaches {@code W_(n+1)};
+		 * the first block always has a positive repetition count.
+		 *
+		 * @param originalProgram the original input program
+		 * @return the witness, or empty for a non-TRS input
+		 * @throws IllegalArgumentException if a matched rule is absent from the input
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			if (!(originalProgram instanceof Trs trs)) return Optional.empty();
+			CountdownSchema schema = this.witness.schema();
+			List<WitnessAction> decrement = List.of(
+					action(trs, schema.transitionRule(), "root"),
+					action(trs, schema.positiveRule(), "1"),
+					action(trs, schema.trueRule(), "root"),
+					action(trs, schema.positiveRule(), "1"));
+			List<WitnessAction> reset = List.of(
+					action(trs, schema.transitionRule(), "root"),
+					action(trs, schema.zeroRule(), "1"),
+					action(trs, schema.falseRule(), "root"),
+					action(trs, schema.positiveRule(), "1"));
+			return Optional.of(new DerivationWitness(DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(decrement, reset), "root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {
@@ -1186,8 +1238,41 @@ public class TechGuardedUnaryCounterGrowth implements ProofTechnique {
 		}
 	}
 
+	/**
+	 * A positive counter incremented by subtracting a fixed negative one.
+	 *
+	 * @param witness the recognized schema and its replayed first phase
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
 	private record SignedArgument(
 			SignedWitness witness) implements Argument {
+
+		/**
+		 * Exports guards and difference, addition recursion, and addition base.
+		 * Counts {@code 1,n,1} reach {@code W_(n+1)} from {@code W_n}, starting
+		 * at {@code n = 1}. Addition uses position {@code 2.1}, descending through
+		 * one extra constructor per recursive step for constructor addition.
+		 * Both choices are admitted by {@code any}; the guards stay true.
+		 *
+		 * @param originalProgram the original input program
+		 * @return the witness, or empty for a non-TRS input
+		 * @throws IllegalArgumentException if a matched rule is absent from the input
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			if (!(originalProgram instanceof Trs trs)) return Optional.empty();
+			SignedSchema schema = this.witness.schema();
+			List<WitnessAction> guards = List.of(
+					action(trs, schema.transitionRule(), "root"),
+					action(trs, schema.nonZeroRule(), "1.1"),
+					action(trs, schema.positiveRule(), "1.2"),
+					action(trs, schema.conjunctionRule(), "1"),
+					action(trs, schema.differenceRule(), "2"));
+			return Optional.of(new DerivationWitness(DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(guards,
+							List.of(action(trs, schema.additionRule(), "any")),
+							List.of(action(trs, schema.additionBaseRule(), "any"))), "root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {
@@ -1217,8 +1302,59 @@ public class TechGuardedUnaryCounterGrowth implements ProofTechnique {
 		}
 	}
 
+	/**
+	 * A counter above two fixed bounds, incremented after checking its guards.
+	 *
+	 * @param witness the recognized schema and its replayed first phase
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
 	private record ComparisonArgument(
 			ComparisonWitness witness) implements Argument {
+
+		/**
+		 * Exports fixed guards, addition recursion, and addition base. Counts
+		 * {@code 1,n,1} reach {@code W_(n+1)} from {@code W_n}. Initially
+		 * {@code n = startDepth}, strictly above both bounds, and this invariant
+		 * is preserved. Addition starts at position {@code 2}; constructor
+		 * addition descends through successive constructors, as allowed by
+		 * {@code any}. The first block includes exactly as many comparison
+		 * recursions as each fixed bound requires, including zero.
+		 *
+		 * @param originalProgram the original input program
+		 * @return the witness, or empty for a non-TRS input
+		 * @throws IllegalArgumentException if a matched rule is absent from the input
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			if (!(originalProgram instanceof Trs trs)) return Optional.empty();
+			ComparisonSchema schema = this.witness.schema();
+			return Optional.of(new DerivationWitness(DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(guardActions(trs),
+							List.of(action(trs, schema.additionRule(), "any")),
+							List.of(action(trs, schema.additionBaseRule(), "any"))), "root"));
+		}
+
+		/**
+		 * Builds the fixed guard block preceding each addition.
+		 *
+		 * @param original the original input TRS
+		 * @return the guard actions in their evaluation order
+		 * @throws IllegalArgumentException if a matched rule is absent from the input
+		 */
+		private List<WitnessAction> guardActions(Trs original) {
+			ComparisonSchema schema = this.witness.schema();
+			List<WitnessAction> actions = new ArrayList<>();
+			actions.add(action(original, schema.transitionRule(), "root"));
+			actions.addAll(Collections.nCopies(schema.thresholdDepth(),
+					action(original, schema.comparisonRecursiveRule(), "1")));
+			actions.add(action(original, schema.comparisonPositiveRule(), "1"));
+			actions.add(action(original, schema.wrapperRule(), "2"));
+			actions.addAll(Collections.nCopies(schema.forbiddenDepth(),
+					action(original, schema.inequalityRecursiveRule(), "2.1")));
+			actions.add(action(original, schema.inequalityPositiveRule(), "2.1"));
+			actions.add(action(original, schema.conditionalRule(), "2"));
+			return actions;
+		}
 
 		@Override
 		public String getDetails(int indentation) {

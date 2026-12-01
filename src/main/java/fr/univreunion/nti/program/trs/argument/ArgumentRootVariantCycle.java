@@ -20,10 +20,17 @@
 package fr.univreunion.nti.program.trs.argument;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.trs.RuleTrs;
+import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.OriginalTrsRules;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.Variable;
 
 /**
@@ -51,6 +58,27 @@ public class ArgumentRootVariantCycle implements Argument {
 		this.first = first;
 		this.second = second;
 	}
+
+	/**
+	 * Exports the cycle as a block of original rules applied at the root.
+	 *
+	 * @param originalProgram the original program underlying this proof
+	 * @return the witness, or an empty optional if the original program is not a TRS
+	 */
+	@Override
+	public Optional<DerivationWitness> getWitness(Program originalProgram) {
+		if (!(originalProgram instanceof Trs trs))
+			return Optional.empty();
+		int firstNumber = OriginalTrsRules.numberOf(trs, this.first);
+		int secondNumber = OriginalTrsRules.numberOf(trs, this.second);
+		List<WitnessAction> actions = firstNumber == secondNumber ?
+				List.of(new WitnessAction(firstNumber, "root")) :
+				List.of(new WitnessAction(firstNumber, "root"),
+						new WitnessAction(secondNumber, "root"));
+		return Optional.of(DerivationWitness.rewritingLoop(
+				this.first.getLeft().toString(), actions, "root"));
+	}
+
 
 	@Override
 	public String getDetails(int indentation) {

@@ -20,12 +20,23 @@
 package fr.univreunion.nti.program.pattern;
 
 /**
- * The coefficients recognized for a special pattern rule.
+ * The coefficients recognized for a special pattern rule (Definition 14 of
+ * the Payet 2025 article cited by {@link PatternRule}). For a directly
+ * recognized rule, successive instances use parameters n and n+k; the
+ * remaining variable-context growth is absorbed by a substitution.
+ * These numbers alone do not certify a derivation over original TRS rules.
  *
+ * @param leftA the left variable-context slope, or -1 when absent
+ * @param rightA the right variable-context slope, or -1 when absent
+ * @param leftB the left ground-context offset, or -1 when absent
+ * @param rightB the right ground-context offset, or -1 when absent
+ * @param leftD the left variable-context offset, or -1 when absent
+ * @param rightD the right variable-context offset, or -1 when absent
+ * @param k the nonnegative parameter increment
  * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
  */
 
-record SpecialRuleCoefficients(
+public record SpecialRuleCoefficients(
 		int leftA,
 		int rightA,
 		int leftB,

@@ -26,6 +26,7 @@ import java.util.Map;
 
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.patternunfolding.PatternRuleTrs;
+import fr.univreunion.nti.program.trs.patternunfolding.PatternRuleTrsProvenance;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.HatFunction;
@@ -89,7 +90,8 @@ final class TwoContextShiftPatternRuleTrsProducer {
 				input.tryBuildSharedShiftedContext();
 		if (shiftedContext == null) return null;
 
-		return input.tryBuildPatternRule(shiftedContext);
+		return input.tryBuildPatternRule(shiftedContext,
+				PatternRuleTrsProvenance.twoContextShifts(r2, r3, r1));
 	}
 
 	/**
@@ -248,11 +250,12 @@ final class TwoContextShiftPatternRuleTrsProducer {
 		 * Builds the pattern rule from this input and an accepted context.
 		 *
 		 * @param shiftedContext the common context and its two exponents
+		 * @param provenance the original-rule history of both reductions and closure
 		 * @return the pattern rule, or <code>null</code> if its pattern
 		 * substitution cannot be built
 		 */
 		private PatternRuleTrs tryBuildPatternRule(
-				TwoContextShiftContext shiftedContext) {
+				TwoContextShiftContext shiftedContext, PatternRuleTrsProvenance provenance) {
 			HatFunctionSymbol symbol =
 					HatFunctionSymbol.intern(shiftedContext.context(), this.x2);
 			Substitution theta = new Substitution();
@@ -277,7 +280,7 @@ final class TwoContextShiftPatternRuleTrsProducer {
 					SimplePatternTerm.tryBuild(
 							new Function(this.rootSymbol, arguments), eta),
 					SimplePatternTerm.of(this.rightHandSide.deepCopy(copies)),
-					0);
+					0, provenance);
 		}
 	}
 

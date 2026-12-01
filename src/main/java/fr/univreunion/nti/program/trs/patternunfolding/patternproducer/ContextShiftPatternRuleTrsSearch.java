@@ -24,6 +24,7 @@ import java.util.Map;
 
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.patternunfolding.PatternRuleTrs;
+import fr.univreunion.nti.program.trs.patternunfolding.PatternRuleTrsProvenance;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Position;
@@ -127,13 +128,14 @@ final class ContextShiftPatternRuleTrsSearch {
 		if (!search.hasAcceptedContext()) return null;
 		// We know here that x2, y2 and z2 are distinct variables.
 
-		return tryBuildPatternRule(r1, candidatePosition, search);
+		return tryBuildPatternRule(r1, r2, candidatePosition, search);
 	}
 
 	/**
 	 * Builds a pattern rule from an accepted context-shift search.
 	 *
 	 * @param r1 the TRS rule from which the pattern rule is built
+	 * @param r2 the rule shifting the selected context
 	 * @param candidatePosition the position of the context-shift candidate
 	 * in the left-hand side of <code>r1</code>
 	 * @param search the accepted context-shift search state
@@ -141,6 +143,7 @@ final class ContextShiftPatternRuleTrsSearch {
 	 */
 	private static PatternRuleTrs tryBuildPatternRule(
 			RuleTrs r1,
+			RuleTrs r2,
 			Position candidatePosition,
 			ContextShiftSearchState search) {
 
@@ -175,7 +178,7 @@ final class ContextShiftPatternRuleTrsSearch {
 									cPrime, candidatePosition, copies),
 							leftEta),
 					SimplePatternTerm.tryBuild(r1.getRight().deepCopy(copies), rightEta),
-					0);
+					0, PatternRuleTrsProvenance.contextShift(r2, r1, candidatePosition));
 
 		return null;
 	}

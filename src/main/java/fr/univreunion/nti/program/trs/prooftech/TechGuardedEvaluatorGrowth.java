@@ -21,12 +21,17 @@ package fr.univreunion.nti.program.trs.prooftech;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import fr.univreunion.nti.program.AnalysisContext;
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.Proof;
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.OriginalTrsRules;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Position;
@@ -205,7 +210,7 @@ public class TechGuardedEvaluatorGrowth implements ProofTechnique {
 						elementRule != null)
 					return new NaturalListSchema(
 							producerRule, growthRule, listRule, listBaseRule,
-							elementBaseRule, conjunctionRule,
+							elementBaseRule, elementRule, conjunctionRule,
 							producer.state(), growth.truth(), growth.constructor(),
 							growth.successor(), empty,
 							elementBaseRule.rule().getLeft().get(0));
@@ -387,7 +392,7 @@ public class TechGuardedEvaluatorGrowth implements ProofTechnique {
 		return listBaseRule == null || listRule == null ? null :
 				new GeneratedListSchema(
 						transitionRule, branchRule, generatorBaseRule,
-						listBaseRule, transition.state(), transition.truth(),
+						generatorRule, listBaseRule, listRule, transition.state(), transition.truth(),
 						transition.successor(), generatorBase.argument());
 	}
 
@@ -480,7 +485,7 @@ public class TechGuardedEvaluatorGrowth implements ProofTechnique {
 				doublingBaseRule == null || doublingRule == null)
 			return null;
 		UnaryDoublingSchema schema = new UnaryDoublingSchema(
-				growthRule, firstBaseRule, secondBaseRule,
+				growthRule, firstBaseRule, firstPredicateRule, secondBaseRule, secondPredicateRule,
 				doublingBaseRule, doublingRule, growth.state(), growth.truth(),
 				growth.successor(), zero);
 		return buildUnaryDoublingWitness(schema);
@@ -822,13 +827,31 @@ public class TechGuardedEvaluatorGrowth implements ProofTechnique {
 			FunctionSymbol conjunction,
 			FunctionSymbol elementPredicate) {}
 
-	/** Complete guarded natural-list schema. */
+	/**
+	 * Complete guarded natural-list schema, including recursion unused at phase zero.
+	 *
+	 * @param producerRule the transition preparing the list guard
+	 * @param growthRule the transition prepending the successor of the head
+	 * @param listRule the recursive list predicate
+	 * @param listBaseRule the empty-list predicate
+	 * @param elementBaseRule the zero predicate
+	 * @param elementRule the recursive element predicate
+	 * @param conjunctionRule the conjunction of two true guards
+	 * @param state the state symbol
+	 * @param truth the true constant
+	 * @param constructor the list constructor
+	 * @param successor the unary successor
+	 * @param empty the empty list
+	 * @param zero the unary zero
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
 	private record NaturalListSchema(
 			NumberedRule producerRule,
 			NumberedRule growthRule,
 			NumberedRule listRule,
 			NumberedRule listBaseRule,
 			NumberedRule elementBaseRule,
+			NumberedRule elementRule,
 			NumberedRule conjunctionRule,
 			FunctionSymbol state,
 			Term truth,
@@ -879,12 +902,28 @@ public class TechGuardedEvaluatorGrowth implements ProofTechnique {
 	/** A unary constant-to-constant mapping. */
 	private record ConstantMapping(Term argument, Term result) {}
 
-	/** Complete generated-list guard schema. */
+	/**
+	 * Complete generated-list guard schema, retaining both recursive rules.
+	 *
+	 * @param transitionRule the transition preparing generation and the guard
+	 * @param branchRule the transition returning to the state
+	 * @param generatorBaseRule the generator on zero
+	 * @param generatorRule the recursive generator
+	 * @param listBaseRule the empty-list predicate
+	 * @param listRule the recursive list predicate
+	 * @param state the state symbol
+	 * @param truth the true constant
+	 * @param successor the unary successor
+	 * @param zero the unary zero
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
 	private record GeneratedListSchema(
 			NumberedRule transitionRule,
 			NumberedRule branchRule,
 			NumberedRule generatorBaseRule,
+			NumberedRule generatorRule,
 			NumberedRule listBaseRule,
+			NumberedRule listRule,
 			FunctionSymbol state,
 			Term truth,
 			FunctionSymbol successor,
@@ -906,11 +945,28 @@ public class TechGuardedEvaluatorGrowth implements ProofTechnique {
 			FunctionSymbol secondPredicate,
 			FunctionSymbol doubling) {}
 
-	/** Complete unary-doubling schema. */
+	/**
+	 * Complete unary-doubling schema, retaining recursion for both guards.
+	 *
+	 * @param growthRule the transition incrementing and doubling the counters
+	 * @param firstBaseRule the first predicate on zero
+	 * @param firstPredicateRule the first recursive predicate
+	 * @param secondBaseRule the second predicate on zero
+	 * @param secondPredicateRule the second recursive predicate
+	 * @param doublingBaseRule doubling on zero
+	 * @param doublingRule recursive doubling
+	 * @param state the state symbol
+	 * @param truth the true constant
+	 * @param successor the unary successor
+	 * @param zero the unary zero
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
 	private record UnaryDoublingSchema(
 			NumberedRule growthRule,
 			NumberedRule firstBaseRule,
+			NumberedRule firstPredicateRule,
 			NumberedRule secondBaseRule,
+			NumberedRule secondPredicateRule,
 			NumberedRule doublingBaseRule,
 			NumberedRule doublingRule,
 			FunctionSymbol state,
@@ -932,9 +988,54 @@ public class TechGuardedEvaluatorGrowth implements ProofTechnique {
 			int ruleNumber,
 			Position position) {}
 
-	/** Proof argument for guarded natural-list growth. */
+	/**
+	 * Builds a singleton block using the original rule's identity.
+	 *
+	 * @param original the original input TRS
+	 * @param rule the matched rule
+	 * @param position the one-based witness position, or {@code any}
+	 * @return the numbered action block
+	 * @throws IllegalArgumentException if the rule is absent from the input
+	 */
+	private static List<WitnessAction> block(Trs original, NumberedRule rule, String position) {
+		return List.of(new WitnessAction(OriginalTrsRules.numberOf(original, rule.rule()), position));
+	}
+
+	/**
+	 * Proof argument for guarded natural-list growth.
+	 *
+	 * @param witness the recognized schema and its replayed first phase
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
 	private record NaturalListArgument(
 			NaturalListWitness witness) implements Argument {
+
+		/**
+		 * Exports seven blocks for the list {@code [n,...,0]}, initially {@code [0]}.
+		 * Counts {@code 1,n+1,n(n+1)/2,n+1,1,n+1,1} expand the list guard,
+		 * normalize all elements, finish the empty tail, collapse conjunctions
+		 * from the inside out, and prepend {@code n+1}. The {@code any} actions
+		 * select list tails and element predicates below the guard at position 1.
+		 * This constructs the next natural list for every {@code n >= 0}.
+		 *
+		 * @param originalProgram the original input program
+		 * @return the witness, or empty for a non-TRS input
+		 * @throws IllegalArgumentException if a matched rule is absent from the input
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			if (!(originalProgram instanceof Trs trs)) return Optional.empty();
+			NaturalListSchema schema = this.witness.schema();
+			return Optional.of(new DerivationWitness(DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(
+							block(trs, schema.producerRule(), "root"),
+							block(trs, schema.listRule(), "any"),
+							block(trs, schema.elementRule(), "any"),
+							block(trs, schema.elementBaseRule(), "any"),
+							block(trs, schema.listBaseRule(), "any"),
+							block(trs, schema.conjunctionRule(), "any"),
+							block(trs, schema.growthRule(), "root")), "root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {
@@ -962,9 +1063,39 @@ public class TechGuardedEvaluatorGrowth implements ProofTechnique {
 		}
 	}
 
-	/** Proof argument for generated-list guarded successor growth. */
+	/**
+	 * Proof argument for generated-list guarded successor growth.
+	 *
+	 * @param witness the recognized schema and its replayed first phase
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
 	private record GeneratedListArgument(
 			GeneratedListWitness witness) implements Argument {
+
+		/**
+		 * Exports six blocks with counts {@code 1,n,1,n,1,1}, starting at zero.
+		 * Generation starts at position {@code 1.1} and descends through list
+		 * tails; the base call follows the last tail. Traversal then consumes
+		 * the generated list at position 1, enabling the branch to counter n+1.
+		 * The recursive blocks remain present even when their first count is zero.
+		 *
+		 * @param originalProgram the original input program
+		 * @return the witness, or empty for a non-TRS input
+		 * @throws IllegalArgumentException if a matched rule is absent from the input
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			if (!(originalProgram instanceof Trs trs)) return Optional.empty();
+			GeneratedListSchema schema = this.witness.schema();
+			return Optional.of(new DerivationWitness(DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(
+							block(trs, schema.transitionRule(), "root"),
+							block(trs, schema.generatorRule(), "any"),
+							block(trs, schema.generatorBaseRule(), "any"),
+							block(trs, schema.listRule(), "1"),
+							block(trs, schema.listBaseRule(), "1"),
+							block(trs, schema.branchRule(), "root")), "root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {
@@ -991,9 +1122,40 @@ public class TechGuardedEvaluatorGrowth implements ProofTechnique {
 		}
 	}
 
-	/** Proof argument for guarded unary doubling. */
+	/**
+	 * Proof argument for guarded unary doubling.
+	 *
+	 * @param witness the recognized schema and its replayed first phase
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
 	private record UnaryDoublingArgument(
 			UnaryDoublingWitness witness) implements Argument {
+
+		/**
+		 * Exports seven blocks with counts {@code 1,p,1,q-1,1,q,1}, initially
+		 * {@code (p,q) = (0,1)}. Guards evaluate at positions 1 and 2; doubling
+		 * starts at position 4 and descends through two constructors per step.
+		 * Its base call is at the final depth, as admitted by {@code any}.
+		 * The resulting counters {@code (p+1,2q)} preserve p>=0 and q>=1.
+		 *
+		 * @param originalProgram the original input program
+		 * @return the witness, or empty for a non-TRS input
+		 * @throws IllegalArgumentException if a matched rule is absent from the input
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			if (!(originalProgram instanceof Trs trs)) return Optional.empty();
+			UnaryDoublingSchema schema = this.witness.schema();
+			return Optional.of(new DerivationWitness(DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(
+							block(trs, schema.growthRule(), "root"),
+							block(trs, schema.firstPredicateRule(), "1"),
+							block(trs, schema.firstBaseRule(), "1"),
+							block(trs, schema.secondPredicateRule(), "2"),
+							block(trs, schema.secondBaseRule(), "2"),
+							block(trs, schema.doublingRule(), "any"),
+							block(trs, schema.doublingBaseRule(), "any")), "root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {

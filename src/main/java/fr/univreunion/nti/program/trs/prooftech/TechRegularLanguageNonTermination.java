@@ -25,13 +25,16 @@ import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import fr.univreunion.nti.program.AnalysisContext;
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.Proof;
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Term;
@@ -151,9 +154,11 @@ public class TechRegularLanguageNonTermination implements ProofTechnique {
 				"Found and independently verified a regular-language " +
 						"nontermination certificate!");
 		proof.setResult(Proof.ProofResult.NO);
+		List<RuleTrs> certifiedRules = new ArrayList<>();
+		trs.forEach(certifiedRules::add);
 		proof.setArgument(new RegularLanguageArgument(
 				automaton, verification.witness(), search.variableCount(),
-				search.clauseCount()));
+				search.clauseCount(), List.copyOf(certifiedRules)));
 		return proof;
 	}
 
@@ -238,12 +243,30 @@ public class TechRegularLanguageNonTermination implements ProofTechnique {
 	 * @param witness accepted ground witness
 	 * @param satVariableCount variable count of the successful SAT encoding
 	 * @param satClauseCount clause count of the successful SAT encoding
+	 * @param certifiedRules original rules retained for optional witness extraction
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
 	 */
 	private record RegularLanguageArgument(
 			FiniteTreeAutomaton automaton,
 			Term witness,
 			int satVariableCount,
-			int satClauseCount) implements Argument {
+			int satClauseCount,
+			List<RuleTrs> certifiedRules) implements Argument {
+
+		/**
+		 * Searches on demand for a bounded ground cycle or context loop reachable
+		 * from the accepted term. Failure to extract one leaves this proof valid.
+		 *
+		 * @param originalProgram the original input program used for rule numbering
+		 * @return a replayed witness, or empty if unavailable or interrupted
+		 * @throws IllegalArgumentException if a certified rule is absent from the input
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			if (!(originalProgram instanceof Trs trs)) return Optional.empty();
+			return RegularLanguageWitnessExtractor.extract(trs, this.certifiedRules,
+					this.witness, RegularLanguageWitnessExtractor.DEFAULT_LIMITS);
+		}
 
 		/**
 		 * Renders the automaton with the requested indentation.

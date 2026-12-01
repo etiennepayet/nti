@@ -22,6 +22,9 @@ package fr.univreunion.nti.program.lp.binaryunfolding;
 import java.util.Collection;
 import java.util.LinkedList;
 
+import fr.univreunion.nti.program.lp.BinaryRuleLp;
+import fr.univreunion.nti.program.lp.FactPrefixRuleLp;
+import fr.univreunion.nti.program.lp.OriginalFactLp;
 import fr.univreunion.nti.program.lp.RuleLp;
 import fr.univreunion.nti.program.lp.UnfoldedRuleLp;
 import fr.univreunion.nti.term.Function;
@@ -121,8 +124,12 @@ public final class RuleLpBinaryUnfolder {
 
 		// Here, sourceRule is a fact. We add it to the
 		// result only if we are at iteration 1.
-		if (iteration == 1)
-			result.add(UnfoldedRuleLp.fact(sourceRule.getHead(), 1));
+		if (iteration == 1) {
+			if (sourceRule instanceof UnfoldedRuleLp unfolded)
+				result.add(unfolded.deepCopy(1));
+			else
+				result.add(OriginalFactLp.fromOriginal(sourceRule, 1));
+		}
 
 		return result;
 	}
@@ -153,10 +160,14 @@ public final class RuleLpBinaryUnfolder {
 		// something to result.
 
 		LinkedList<UnfoldedRuleLp> rulesInProgress = new LinkedList<>();
-		rulesInProgress.add(UnfoldedRuleLp.of(
-				sourceRule.getHead(),
-				bodyOf(sourceRule),
-				0));
+		UnfoldedRuleLp initialRule;
+		if (sourceRule instanceof UnfoldedRuleLp unfolded)
+			initialRule = unfolded.deepCopy(0);
+		else if (sourceRule.getBodyLength() == 1)
+			initialRule = BinaryRuleLp.fromOriginal(sourceRule, 0);
+		else
+			initialRule = FactPrefixRuleLp.fromOriginal(sourceRule, 0);
+		rulesInProgress.add(initialRule);
 
 		int lastIndex = sourceRule.getBodyLength() - 1;
 		for (int bodyIndex = 0; bodyIndex <= lastIndex; bodyIndex++) {
@@ -254,20 +265,6 @@ public final class RuleLpBinaryUnfolder {
 			int iteration) {
 
 		return rule.getIteration() == iteration - 1;
-	}
-
-	/**
-	 * Returns the body of the given rule as an array.
-	 *
-	 * @param rule a logic programming rule
-	 * @return the body atoms of <code>rule</code>
-	 */
-	private static Function[] bodyOf(RuleLp rule) {
-		Function[] body = new Function[rule.getBodyLength()];
-		for (int bodyIndex = 0; bodyIndex < body.length; bodyIndex++)
-			body[bodyIndex] = rule.getBody(bodyIndex);
-
-		return body;
 	}
 
 	/**

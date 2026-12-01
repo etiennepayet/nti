@@ -23,9 +23,11 @@ import java.util.Collection;
 import java.util.Map;
 
 import fr.univreunion.nti.program.pattern.PatternRule;
+import fr.univreunion.nti.program.pattern.PatternNonTerminationCertificate;
 import fr.univreunion.nti.program.lp.BinaryRuleLp;
 import fr.univreunion.nti.program.lp.Mode;
 import fr.univreunion.nti.program.lp.NonTerminationWitness;
+import fr.univreunion.nti.program.lp.RuleLp;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.Term;
 import fr.univreunion.nti.term.Variable;
@@ -48,6 +50,11 @@ import fr.univreunion.nti.term.pattern.simple.SimplePatternTerm;
 
 public final class PatternRuleLp extends PatternRule implements NonTerminationWitness {
 
+	/** Original clauses, prefix facts and suffix annotations, or unavailable history. */
+	private final PatternRuleLpHistory history;
+	/** Independently reconstructible symbolic construction, or unavailable. */
+	private final PatternRuleLpDerivation derivation;
+
 	/**
 	 * Builds a pattern rule which has the provided
 	 * left-hand side and right-hand side.
@@ -65,26 +72,116 @@ public final class PatternRuleLp extends PatternRule implements NonTerminationWi
 			int iteration) {
 
 		super(left, right, iteration);
+		this.history = null;
+		this.derivation = null;
 	}
 
 	/**
-	 * Builds a pattern rule from the provided elements.
-	 * <p>
-	 * For internal use only.
+	 * Copies the analysis together with its nontermination certificate.
 	 *
-	 * @param left the left-hand side of this pattern rule
-	 * @param right the right-hand side of this pattern rule
-	 * @param iteration the iteration of the unfolding operator
-	 * at which this rule is generated
-	 * @param nonTerminatingTerm a ground nonterminating term
-	 * generated from this rule
-	 * @param alpha the <code>alpha</code> threshold of
-	 * this rule
+	 * @param left the copied left pattern
+	 * @param right the copied right pattern
+	 * @param iteration the unfolding iteration
+	 * @param nonTerminatingTerm the copied ground certificate
+	 * @param alpha the nontermination threshold
+	 * @param certificate copied nontermination data, or null
 	 */
-	PatternRuleLp(SimplePatternTerm left, SimplePatternTerm right,
-			int iteration, Function nonTerminatingTerm, int alpha) {
+	PatternRuleLp(SimplePatternTerm left, SimplePatternTerm right, int iteration,
+			Function nonTerminatingTerm, int alpha,
+			PatternNonTerminationCertificate certificate) {
+		super(left, right, iteration, nonTerminatingTerm, alpha, certificate);
+		this.history = null;
+		this.derivation = null;
+	}
 
-		super(left, right, iteration, nonTerminatingTerm, alpha);
+	/**
+	 * Retains analysis and immutable provenance without changing proof search.
+	 *
+	 * @param source the rule whose sides and analysis are shared
+	 * @param history the original derivation, or null if unavailable
+	 * @param derivation the symbolic construction recipe, or null if unavailable
+	 */
+	private PatternRuleLp(PatternRuleLp source,
+			PatternRuleLpHistory history, PatternRuleLpDerivation derivation) {
+		super(source.getLeft(), source.getRight(), source.getIteration(), source.getNonTerminatingTerm(),
+				source.getAlpha(), source.getNonTerminationCertificate().orElse(null));
+		this.history = history;
+		this.derivation = derivation;
+	}
+
+	/**
+	 * Returns a rule carrying the supplied candidate history.
+	 *
+	 * @param history the original derivation, or null if unavailable
+	 * @return a rule sharing the analysis and carrying this history
+	 */
+	PatternRuleLp withHistory(PatternRuleLpHistory history) {
+		return new PatternRuleLp(this, history, this.derivation);
+	}
+
+	/**
+	 * Returns retained original identities, without inferring them from terms.
+	 *
+	 * @return the original derivation, or null if unavailable
+	 */
+	PatternRuleLpHistory history() { return this.history; }
+
+	/**
+	 * Returns the immutable symbolic construction, possibly unavailable.
+	 *
+	 * @return the symbolic construction recipe, or null if unavailable
+	 */
+	PatternRuleLpDerivation derivation() { return this.derivation; }
+
+	/**
+	 * Returns a copy carrying a candidate symbolic construction.
+	 *
+	 * @param derivation the symbolic construction recipe, or null if unavailable
+	 * @return a rule sharing the analysis and history and carrying this recipe
+	 */
+	PatternRuleLp withDerivation(PatternRuleLpDerivation derivation) {
+		return new PatternRuleLp(this, this.history, derivation);
+	}
+
+	/**
+	 * Records a Proposition 2 fact producer. Export reconstructs the criterion
+	 * from these exact input identities; this annotation alone proves nothing.
+	 *
+	 * @param closing the original fact closing the recursive derivation
+	 * @param recursive the original binary clause repeated in the derivation
+	 * @return a rule sharing the analysis and history and carrying the producer
+	 * recipe; its symbolic provenance is unavailable if either input is null or unfolded
+	 */
+	public PatternRuleLp withProposition2Fact(RuleLp closing, RuleLp recursive) {
+		return withDerivation(PatternRuleLpDerivation.proposition2(closing, recursive));
+	}
+
+	/**
+	 * Records a context-shift fact producer for independent reconstruction.
+	 *
+	 * @param closing the original fact closing the recursive derivation
+	 * @param recursive the original binary clause performing the context shift
+	 * @return a rule sharing the analysis and history and carrying the producer
+	 * recipe; its symbolic provenance is unavailable if either input is null or unfolded
+	 */
+	public PatternRuleLp withContextShiftFact(RuleLp closing, RuleLp recursive) {
+		return withDerivation(PatternRuleLpDerivation.contextShift(closing, recursive));
+	}
+
+	/**
+	 * Lifts an input fact with its exact identity. Derived facts instead retain
+	 * their complete histories during unfolding; ordinary factories do not infer
+	 * provenance from a fact's head.
+	 *
+	 * @param original the original input fact
+	 * @return the pattern fact carrying its candidate origin
+	 * @throws IllegalArgumentException if the supplied clause is not a fact
+	 */
+	static PatternRuleLp fromOriginalFact(RuleLp original) {
+		if (!original.isFact()) throw new IllegalArgumentException("An original fact must have an empty body");
+		return tryBuildFact(SimplePatternTerm.of(original.getHead()), 0)
+				.withHistory(PatternRuleLpHistory.start(original))
+				.withDerivation(PatternRuleLpDerivation.originalFact(original));
 	}
 
 	/**
@@ -295,6 +392,7 @@ public final class PatternRuleLp extends PatternRule implements NonTerminationWi
 	 * @param variables a set of pairs <code>(V,s)</code>
 	 * where <code>s</code> is the string associated to
 	 * variable <code>V</code>
+	 * @return a string representation using the supplied variable symbols
 	 */
 	@Override
 	public String toString(Map<Variable, String> variables) {

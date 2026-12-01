@@ -21,10 +21,15 @@ package fr.univreunion.nti.program.trs.prooftech;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.OriginalTrsRules;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Position;
@@ -498,9 +503,51 @@ final class UnaryMarkerShuttleGrowth {
 		return String.join("\n", lines);
 	}
 
-	/** Proof argument for marker growth inside one unary context. */
+	/**
+	 * Builds a singleton block numbered in the original input TRS.
+	 *
+	 * @param original the original TRS
+	 * @param rule the matched schema rule
+	 * @param position the precise position or {@code any}
+	 * @return the singleton action block
+	 * @throws IllegalArgumentException if the rule does not belong to the TRS
+	 */
+	private static List<WitnessAction> block(Trs original, NumberedRule rule, String position) {
+		return List.of(new WitnessAction(OriginalTrsRules.numberOf(original, rule.rule()), position));
+	}
+
+	/**
+	 * Proof argument for marker growth inside one unary context.
+	 *
+	 * @param witness the recognized schema and sampled first phase
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
 	private record PathMarkerGrowthArgument(
 			PathMarkerGrowthWitness witness) implements Argument {
+
+		/**
+		 * Exports a rotated phase starting at C[a^k(R(t))], initially k = 0.
+		 * Pumping once, moving left k times, switching once and moving right
+		 * k+1 times yields C[a^(k+1)(R(t))]. The pump and transport positions
+		 * follow the marker along the selected spine, hence use {@code any}.
+		 * The switch remains at the root. These choices justify infinitely many
+		 * passes by induction and make the first block mandatory from the start.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the witness, or an empty optional if the program is not a TRS
+		 * @throws IllegalArgumentException if a schema rule is absent from the TRS
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			if (!(originalProgram instanceof Trs trs)) return Optional.empty();
+			PathMarkerSchema schema = this.witness.schema();
+			return Optional.of(new DerivationWitness(DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(
+							block(trs, schema.pumpRule(), "any"),
+							block(trs, schema.core().moveLeftRule(), "any"),
+							block(trs, schema.switchRule(), "root"),
+							block(trs, schema.core().moveRightRule(), "any")), "root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {
@@ -533,9 +580,41 @@ final class UnaryMarkerShuttleGrowth {
 		}
 	}
 
-	/** Proof argument for marker growth between two unary-spine arguments. */
+	/**
+	 * Proof argument for marker growth between two unary-spine arguments.
+	 *
+	 * @param witness the recognized schema and sampled first phase
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
 	private record BinaryMarkerGrowthArgument(
 			BinaryMarkerGrowthWitness witness) implements Argument {
+
+		/**
+		 * Exports seven blocks: trigger, right transport, reset, left transport,
+		 * then right transport, reset and left transport for the other argument.
+		 * Starting at f(L(a^p(t)),L(a^q(t))), let (u,v) be (p,q) or (q,p)
+		 * according to the trigger. Counts 1,u,1,u+1,v,1,v yield
+		 * f(L(a^(u+1)(t)),L(a^v(t))). Initially (p,q) = (1,0); the sum grows
+		 * by one on every pass. Zero counters skip their transport blocks.
+		 * Choosing positions along each argument's spine realizes this induction
+		 * with {@code any}; the mandatory trigger is always applied at the root.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the witness, or an empty optional if the program is not a TRS
+		 * @throws IllegalArgumentException if a schema rule is absent from the TRS
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			if (!(originalProgram instanceof Trs trs)) return Optional.empty();
+			BinaryMarkerSchema schema = this.witness.schema();
+			List<WitnessAction> right = block(trs, schema.core().moveRightRule(), "any");
+			List<WitnessAction> reset = block(trs, schema.resetRule(), "any");
+			List<WitnessAction> left = block(trs, schema.core().moveLeftRule(), "any");
+			return Optional.of(new DerivationWitness(DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(
+							block(trs, schema.triggerRule(), "root"), right, reset, left,
+							right, reset, left), "root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {

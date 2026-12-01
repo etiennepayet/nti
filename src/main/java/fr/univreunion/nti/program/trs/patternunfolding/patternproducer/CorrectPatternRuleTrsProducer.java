@@ -23,6 +23,10 @@ import java.util.Collection;
 
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.patternunfolding.PatternRuleTrs;
+import fr.univreunion.nti.program.trs.patternunfolding.PatternRuleTrsProvenance;
+import fr.univreunion.nti.term.Position;
+import fr.univreunion.nti.term.Term;
+import fr.univreunion.nti.term.Variable;
 import fr.univreunion.nti.term.pattern.simple.SimplePatternTerm;
 
 /**
@@ -70,6 +74,25 @@ public final class CorrectPatternRuleTrsProducer {
 	}
 
 	/**
+	 * Checks Proposition 9 at one selected occurrence using variable-disjoint
+	 * copies. Intended for symbolic verification; the resulting history retains
+	 * the source identities carried by the supplied rules.
+	 *
+	 * @param first the pumping rule
+	 * @param closing the closing rule
+	 * @param position the recursive occurrence in the pumping rule's right side
+	 * @return the independently reconstructed pattern, or null
+	 */
+	public static PatternRuleTrs checkProp9At(RuleTrs first, RuleTrs closing, Position position) {
+		RuleTrs freshFirst = first.deepCopy();
+		RuleTrs freshClosing = closing.deepCopy();
+		Term candidate = freshFirst.getRight().get(position);
+		if (candidate == null || candidate instanceof Variable ||
+				candidate.getRootSymbol() != freshFirst.getLeft().getRootSymbol()) return null;
+		return Prop9PatternRuleTrsProducer.tryBuildAt(freshFirst, freshClosing, position, candidate);
+	}
+
+	/**
 	 * Builds the trivial pattern rule
 	 * <code>left^* -> right^*</code> associated
 	 * with the provided TRS rule
@@ -89,7 +112,7 @@ public final class CorrectPatternRuleTrsProducer {
 		SimplePatternTerm left  = SimplePatternTerm.of(r.getLeft());
 		SimplePatternTerm right = SimplePatternTerm.of(r.getRight());
 
-		return PatternRuleTrs.tryBuild(left, right, 0);
+		return PatternRuleTrs.tryBuild(left, right, 0, PatternRuleTrsProvenance.original(r));
 	}
 
 	/**
@@ -132,6 +155,24 @@ public final class CorrectPatternRuleTrsProducer {
 	}
 
 	/**
+	 * Rechecks the binary or ternary context-shift schema at one selected
+	 * occurrence using fresh, variable-disjoint copies of the original rules.
+	 * The closing rule includes the surrounding context of the shifting steps.
+	 *
+	 * @param shifting the shifting rule
+	 * @param closing the enclosing closing rule
+	 * @param position the shifted occurrence in the closing rule's left side
+	 * @return the independently reconstructed pattern, or null if the schema fails
+	 */
+	public static PatternRuleTrs checkContextShiftAt(RuleTrs shifting, RuleTrs closing, Position position) {
+		RuleTrs freshShifting = shifting.deepCopy();
+		RuleTrs freshClosing = closing.deepCopy();
+		Term candidate = freshClosing.getLeft().get(position);
+		if (candidate == null || candidate instanceof Variable) return null;
+		return ContextShiftPatternRuleTrsSearch.tryBuild(freshClosing, freshShifting, position, candidate);
+	}
+
+	/**
 	 * Attempts to build a pattern rule from two binary
 	 * rules that shift two arguments through a common
 	 * unary context.
@@ -169,6 +210,20 @@ public final class CorrectPatternRuleTrsProducer {
 	public static PatternRuleTrs tryBuildPatternRuleFromTwoContextShifts(
 			RuleTrs r1, RuleTrs r2, RuleTrs r3) {
 		return TwoContextShiftPatternRuleTrsProducer.tryBuild(r1, r2, r3);
+	}
+
+	/**
+	 * Rechecks the two-context-shift schema using fresh, variable-disjoint
+	 * copies of all three rules. Both reductions use the same unary parameter.
+	 *
+	 * @param first the rule reducing the first argument
+	 * @param second the rule reducing the second argument
+	 * @param closing the closing rule
+	 * @return the independently reconstructed pattern, or null if the schema fails
+	 */
+	public static PatternRuleTrs checkTwoContextShifts(RuleTrs first, RuleTrs second, RuleTrs closing) {
+		return TwoContextShiftPatternRuleTrsProducer.tryBuild(
+				closing.deepCopy(), first.deepCopy(), second.deepCopy());
 	}
 
 	/** Prevents instantiation. */

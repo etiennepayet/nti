@@ -63,7 +63,7 @@ public class TestCliRegression {
         CliResult result = runCli("--version");
 
         assertEquals(0, result.exitCode());
-        assertTrue(result.stdout().contains("NTI 2026.09"));
+        assertTrue(result.stdout().contains("NTI 2026.12"));
         assertNoCrash(result);
     }
 

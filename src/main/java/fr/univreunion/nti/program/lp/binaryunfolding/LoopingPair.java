@@ -21,10 +21,13 @@ package fr.univreunion.nti.program.lp.binaryunfolding;
 
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Optional;
 import java.util.StringJoiner;
 
 import fr.univreunion.nti.program.lp.BinaryRuleLp;
 import fr.univreunion.nti.program.lp.Mode;
+import fr.univreunion.nti.program.lp.Lp;
+import fr.univreunion.nti.program.witness.DerivationWitness;
 import fr.univreunion.nti.program.lp.NonTerminationWitness;
 import fr.univreunion.nti.program.lp.SoP;
 import fr.univreunion.nti.term.Function;
@@ -203,6 +206,23 @@ public class LoopingPair implements NonTerminationWitness {
 	 */
 	FunctionSymbol getRequiredBodyPredicateSymbol() {
 		return this.getFirstRule().getHeadPredicateSymbol();
+	}
+
+	/**
+	 * Exports a checked looping pair over tracked clauses and finite fact derivations.
+	 * Earlier binary rules form the stem; the final unit rule forms the loop.
+	 * Projections retain complete prefix derivations and pending suffixes.
+	 * Skipped prefix atoms and facts without a complete supported derivation
+	 * remain unsupported.
+	 *
+	 * @param original the original logic program
+	 * @param mode the mode claimed by the proof argument
+	 * @param query the claimed nonterminating atomic query
+	 * @return a leftmost witness, or empty when unsupported or unverifiable
+	 * @throws IllegalArgumentException if the retained origin is absent from the input
+	 */
+	public Optional<DerivationWitness> getWitness(Lp original, Mode mode, Function query) {
+		return LoopingPairLpWitness.extract(this.binarySequence, original, mode, query);
 	}
 
 	/**

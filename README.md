@@ -117,6 +117,8 @@ Printing pattern unfoldings is not implemented for logic programs (`.pl`)
 `options` (optional) can be:
 - `-v`: verbose mode (for printing proof details in the final output)
 - `-vv`: very verbose mode (also print work retained from every prover thread)
+- `-witness-json=path`: export a supported nontermination witness to a new JSON
+file (see below). Requires an input file and the default action or `-prove`.
 - `-cti=path`: set the path to cTI (for proving termination of logic programs).
 If no path to cTI is set, NTI still runs its internal binary and pattern
 unfolding analyses for logic programs. Besides searching for nontermination,
@@ -124,10 +126,90 @@ binary unfolding can also prove termination when an unfolding iteration
 generates no rules.
 
 `-cti=path` requires a non-blank path; `-cti` and `-cti=` are errors.
-Only `-cti` and `-patunf` accept an attached `=value`. The other actions and
+Only `-cti`, `-patunf` and `-witness-json` accept an attached `=value`. The other actions and
 options reject any attached value, including an empty one (for example,
 `--help=` or `-v=1`). Invalid arguments are rejected before any input file
 is read, with a nonzero exit code.
+
+### JSON nontermination witnesses
+
+```bash
+java -jar target/nti.jar example.trs -witness-json=witness.json
+```
+
+NTI exports version **1** of the
+[witness format](LLM-TermCOMP/nonterm-witness/nonterm-witness.pdf)
+([LaTeX source](LLM-TermCOMP/nonterm-witness/nonterm-witness.tex)). See that
+specification for the JSON fields, action syntax, phase semantics and examples.
+
+The option requires an input file and the default action or `-prove`. Ordinary
+proof output remains on standard output; the JSON file is independent of `-v`
+and `-vv`. The destination must not exist, including as a symbolic link, and
+its parent directory must exist. Blank paths, multiple destinations and
+incompatible actions are errors. File-writing failures return a nonzero exit
+code. NTI never overwrites the input or an existing witness.
+
+**NTI conventions**
+
+- NTI supports only unrestricted term rewriting (`"rewriting_strategy":
+  "no_strategy"`) and leftmost selection in logic programming
+  (`"selection_strategy": "leftmost"`).
+- Internal term positions are zero-based; export adds one to each index.
+  Thus `[0, 1]` becomes `1.2`, and the empty position becomes `root`.
+- SRS witnesses use NTI's unary TRS representation, including its term positions.
+- Starting terms use NTI's printed variable names (`_0`, `_1`, etc.), preserving
+  repeated occurrences. NTI may instantiate residual variables with auxiliary
+  constants, such as `a` in binary unfolding proofs for logic programs or `0` in
+  pattern proofs, even when these constants are absent from the input signature.
+  This is permitted by the specification; no rules or clauses are added.
+- Logic program inputs require a `%query:` directive. The specification's
+  [`loop-lp.pl`](LLM-TermCOMP/nonterm-witness/examples/loop-lp.pl) includes
+  `%query: app3(i,o,i,o).` and can be analyzed directly. NTI computes the exported
+  SHA-256 from the bytes of the same stream used for parsing, including this
+  directive.
+- NTI exports the winning proof's witness, which may differ from the example
+  given in the specification for the same input.
+
+**Export coverage and limits**
+
+The format can describe more derivations than NTI currently exports:
+
+| Proof family | Export support |
+| --- | --- |
+| Direct TRS proofs | Generalized rules, cycles and context loops, synchronized argument loops, the Owl invariant, and all currently recognized structural-growth families (counters, guards, evaluators, lists and shuttles). |
+| TRS rule unfolding and recurrent pairs | Require retained original-rule provenance and successful symbolic replay. Derivations involving extra right-hand-side variables are excluded from these exporters. |
+| TRS regular-language automata | Partial: a bounded search from the accepted ground term must find a ground cycle or context loop. The automaton itself is not exported. |
+| TRS patterns | Restricted histories with special-rule proofs (including checked refactoring), direct unary affine proofs, or independently certified common-index diagonals of two-parameter patterns. Linear proofs requiring refactoring and unsupported symbolic histories are excluded. |
+| Looping and recurrent pairs for logic programs | Require reconstruction from original clauses and compatibility with the query mode. Supported histories include compositions, prefixes resolved by original or derived facts, and pending suffix goals after the continued call. |
+| Patterns for logic programs | Finite special-rule proofs and restricted parameterized proofs using special-rule or direct unary affine criteria, including certified two-parameter diagonals. The parameterized path excludes list terms, binary pumping, double context shifts, independently evolving parameters and linear proofs requiring refactoring. |
+
+For proofs using derived rules, NTI must retain how those rules were obtained
+from the input rules, so that the exported actions refer to the original program.
+Before exporting, NTI reconstructs these derivations and checks the condition
+used by the proof to justify infinite continuation. For example, for a TRS loop,
+it checks that a nonempty derivation reaches a term containing an instance of
+the starting term. Closure under substitutions and contexts then guarantees
+that the derivation can be repeated indefinitely. Missing derivation histories
+or failed checks prevent export.
+
+Witness extraction has family-specific size and search bounds. After a proof
+using a tree automaton, NTI searches for a ground cycle or context loop starting
+from a term accepted by that automaton. This search allows at most 12 rewrite
+steps, 512 retained terms and 20,000 matching attempts, with term depth 64 and
+2,048 nodes. Exporters for pattern proofs, for both TRSs and logic programs,
+limit derivation histories, terms and parameter searches; for example,
+parameterized pattern proofs for logic programs have construction histories
+limited to depth 128 and 4,096 nodes. For logic programs, exporters for looping
+and recurrent pairs also impose size limits on derivation histories and terms.
+Exceeding a bound, interruption or failed reconstruction can
+prevent export even when the format could represent a witness.
+
+An unsupported winning proof still yields `NO`, with an explanation that no
+JSON file was written. `YES` and `MAYBE` also produce no witness file. Requesting
+export does not change the search order or resume the search after a proof
+without an exportable witness wins.
+
+### Bounding execution time
 
 To bound the complete execution time, run NTI under an external process
 supervisor. For example, with GNU coreutils:

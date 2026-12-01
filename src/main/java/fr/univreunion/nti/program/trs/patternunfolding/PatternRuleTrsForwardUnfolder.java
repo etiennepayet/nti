@@ -98,7 +98,8 @@ final class PatternRuleTrsForwardUnfolder {
 				rightSubstitution);
 		if (newRight == null) return null;
 
-		return PatternRuleTrs.tryBuild(newLeft, newRight, iteration);
+		return PatternRuleTrs.tryBuild(newLeft, newRight, iteration,
+				PatternRuleTrsProvenance.unfold(source.getProvenance(), unfoldingRule.getProvenance(), position));
 	}
 
 	/**

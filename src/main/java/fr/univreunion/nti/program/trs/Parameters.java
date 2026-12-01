@@ -109,6 +109,9 @@ public class Parameters {
 	 */
 	private boolean verbose;
 
+	/** Whether ordinary unfolding retains original-rule derivations. */
+	private boolean witnessRequested;
+
 	/**
 	 * Builds a set of default parameters for analyzing
 	 * a program.
@@ -136,6 +139,7 @@ public class Parameters {
 		this.maxDepth = parameters.maxDepth;
 		this.strategy = parameters.strategy;
 		this.verbose = parameters.verbose;
+		this.witnessRequested = parameters.witnessRequested;
 	}
 	
 	/**
@@ -258,6 +262,24 @@ public class Parameters {
 	 */
 	public synchronized void setVerboseMode(boolean verbose) {
 		this.verbose = verbose;
+	}
+
+	/**
+	 * Indicates whether unfolding must retain witness provenance.
+	 *
+	 * @return whether witness provenance is requested, independently of verbosity
+	 */
+	public synchronized boolean isWitnessRequested() {
+		return this.witnessRequested;
+	}
+
+	/**
+	 * Sets whether unfolding must retain witness provenance.
+	 *
+	 * @param witnessRequested whether to retain original-rule derivations
+	 */
+	public synchronized void setWitnessRequested(boolean witnessRequested) {
+		this.witnessRequested = witnessRequested;
 	}
 	
 	/**

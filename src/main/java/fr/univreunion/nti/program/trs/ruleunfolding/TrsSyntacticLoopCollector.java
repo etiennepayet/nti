@@ -28,6 +28,7 @@ import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
 import fr.univreunion.nti.program.trs.UnfoldedRuleTrs;
 import fr.univreunion.nti.program.trs.ruleunfolding.trans.UnfoldedRuleTrsTrans;
+import fr.univreunion.nti.program.witness.UnfoldingDerivation;
 
 /**
  * Collects the initial unfolded rules used by the TRS rule-unfolding
@@ -47,6 +48,18 @@ public class TrsSyntacticLoopCollector {
 	 * @return a collection of syntactic loops
 	 */
 	public Collection<UnfoldedRuleTrs> collectFrom(DependencyPairs dependencyPairs) {
+		return collectFrom(dependencyPairs, false);
+	}
+
+	/**
+	 * Collects initial triples with optional original-rule provenance.
+	 *
+	 * @param dependencyPairs the dependency pairs to inspect
+	 * @param witnessRequested whether to retain derivations for witness export
+	 * @return the initial triples in dependency-pair order
+	 */
+	public Collection<UnfoldedRuleTrs> collectFrom(
+			DependencyPairs dependencyPairs, boolean witnessRequested) {
 		// The collection that will be returned.
 		Collection<UnfoldedRuleTrs> loops = new LinkedList<>();
 
@@ -57,7 +70,8 @@ public class TrsSyntacticLoopCollector {
 			Collection<RuleTrs> simpleCycle = new LinkedList<>();
 			simpleCycle.add(rule);
 			loops.addAll(UnfoldedRuleTrsTrans.getUnfoldedInstances(
-					rule.getLeft(), rule.getRight(), 0, null, sCopy, simpleCycle));
+					rule.getLeft(), rule.getRight(), 0, null, sCopy, simpleCycle,
+					witnessRequested ? UnfoldingDerivation.of(rule) : null));
 			sCopy.addLast(rule);
 		}
 

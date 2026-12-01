@@ -80,7 +80,8 @@ final class PatternRuleLpCopier {
 				(right == null ? null : right.deepCopy(copies)),
 				patternRule.getIteration(),
 				(nonterminating == null ? null : (Function) nonterminating.deepCopy(copies)),
-				patternRule.getAlpha());
+				patternRule.getAlpha(),
+				patternRule.getNonTerminationCertificate().map(certificate -> certificate.deepCopy(copies)).orElse(null)).withHistory(patternRule.history()).withDerivation(patternRule.derivation());
 	}
 
 	/**

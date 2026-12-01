@@ -21,6 +21,7 @@ package fr.univreunion.nti.program.lp.binaryunfolding;
 
 import java.util.HashMap;
 
+import fr.univreunion.nti.program.lp.FactPrefixRuleLp;
 import fr.univreunion.nti.program.lp.UnfoldedRuleLp;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.Term;
@@ -45,6 +46,12 @@ final class IdentityBinaryUnfolder {
 			UnfoldedRuleLp rule,
 			int bodyIndex,
 			int iteration) {
+
+		if (rule instanceof FactPrefixRuleLp prefix)
+			return prefix.project(bodyIndex, iteration).deepCopy();
+
+		if (bodyIndex == 0 && rule.getBodyLength() == 1)
+			return rule.deepCopy(iteration);
 
 		HashMap<Term,Term> copies = new HashMap<>();
 		Function unfoldedHead = (Function) rule.getHead().deepCopy(copies);

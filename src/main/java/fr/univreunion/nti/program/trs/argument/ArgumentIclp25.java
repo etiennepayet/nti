@@ -21,9 +21,15 @@ package fr.univreunion.nti.program.trs.argument;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.pattern.PatternRule;
+import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.trs.patternunfolding.PatternRuleTrs;
+import fr.univreunion.nti.program.trs.patternunfolding.PatternRuleTrsWitness;
+import fr.univreunion.nti.program.witness.DerivationWitness;
 import fr.univreunion.nti.term.Variable;
 
 /**
@@ -55,6 +61,18 @@ public class ArgumentIclp25 implements Argument {
 	 */
 	public ArgumentIclp25(PatternRule patternRule) {
 		this.patternRule = patternRule;
+	}
+
+	/**
+	 * Exports supported unary TRS patterns after symbolic provenance checking.
+	 *
+	 * @param original the original program used for rule numbering
+	 * @return a justified derivation witness, or empty for an unsupported proof
+	 */
+	@Override
+	public Optional<DerivationWitness> getWitness(Program original) {
+		return original instanceof Trs trs && this.patternRule instanceof PatternRuleTrs pattern ?
+				PatternRuleTrsWitness.extract(pattern, trs) : Optional.empty();
 	}
 
 	/**

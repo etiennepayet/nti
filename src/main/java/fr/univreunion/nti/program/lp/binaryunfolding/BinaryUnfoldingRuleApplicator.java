@@ -22,6 +22,9 @@ package fr.univreunion.nti.program.lp.binaryunfolding;
 import java.util.Collection;
 import java.util.LinkedList;
 
+import fr.univreunion.nti.program.lp.BinaryRuleLp;
+import fr.univreunion.nti.program.lp.FactPrefixRuleLp;
+import fr.univreunion.nti.program.lp.DerivedFactLp;
 import fr.univreunion.nti.program.lp.RuleLp;
 import fr.univreunion.nti.program.lp.UnfoldedRuleLp;
 import fr.univreunion.nti.term.Function;
@@ -69,12 +72,14 @@ final class BinaryUnfoldingRuleApplicator {
 		if (match.isFact())
 			result.addAll(unfoldWithFactRule(
 					match.step(),
+					match.unfoldingRule(),
 					match.rule(),
 					rulesInProgress));
 		else if (match.step().reachesCurrentIteration())
 			result.add(unfoldWithNonFactRule(
 					match.unfoldingRule(),
 					match.rule(),
+					match.step().bodyIndex(),
 					match.step().iteration()));
 
 		return result;
@@ -84,6 +89,7 @@ final class BinaryUnfoldingRuleApplicator {
 	 * Unfolds the current body atom with a fact.
 	 *
 	 * @param step the unfolding step metadata
+	 * @param fact the copied fact used for unfolding
 	 * @param rule the copied rule computed so far during the unfolding
 	 * @param rulesInProgress the collection to which rules still in
 	 * progress must be added
@@ -91,24 +97,29 @@ final class BinaryUnfoldingRuleApplicator {
 	 */
 	private static Collection<UnfoldedRuleLp> unfoldWithFactRule(
 			BinaryUnfoldingStep step,
+			UnfoldedRuleLp fact,
 			UnfoldedRuleLp rule,
 			Collection<UnfoldedRuleLp> rulesInProgress) {
 
 		LinkedList<UnfoldedRuleLp> result = new LinkedList<>();
 
-		if (!step.isLastBodyAtom())
-			// The selected body atom is not the last one: the current atom
-			// in the body of the rule cannot be unfolded with a fact.
-			rulesInProgress.add(UnfoldedRuleLp.of(
-					rule.getHead(),
-					bodyOf(rule),
-					step.latestSourceIteration()));
-		else if (step.reachesCurrentIteration())
-			// The last atom in the body of the rule can be
-			// unfolded with a fact. This results in a new fact.
-			result.add(UnfoldedRuleLp.fact(
-					rule.getHead(),
-					step.iteration()));
+		if (!step.isLastBodyAtom()) {
+			// Keep the full specialized body for the next prefix position.
+			if (rule instanceof FactPrefixRuleLp prefix)
+				rulesInProgress.add(prefix.afterFact(fact, step.bodyIndex(), step.latestSourceIteration()));
+			else
+				rulesInProgress.add(UnfoldedRuleLp.of(
+						rule.getHead(), bodyOf(rule), step.latestSourceIteration()));
+		}
+		else if (step.reachesCurrentIteration()) {
+			// A complete prefix followed by the closing fact proves a fact.
+			result.add(switch (rule) {
+				case FactPrefixRuleLp prefix -> DerivedFactLp.fromMatchedResolution(
+						prefix.project(step.bodyIndex(), step.iteration()), fact, step.iteration());
+				case BinaryRuleLp binary -> DerivedFactLp.fromMatchedResolution(binary, fact, step.iteration());
+				default -> UnfoldedRuleLp.fact(rule.getHead(), step.iteration());
+			});
+		}
 
 		return result;
 	}
@@ -118,13 +129,19 @@ final class BinaryUnfoldingRuleApplicator {
 	 *
 	 * @param unfoldingRule the copied non-fact rule used for unfolding
 	 * @param rule the copied rule computed so far during the unfolding
+	 * @param bodyIndex the selected body position
 	 * @param iteration the current iteration of the unfolding operator
 	 * @return the resulting unfolded rule
 	 */
 	private static UnfoldedRuleLp unfoldWithNonFactRule(
 			UnfoldedRuleLp unfoldingRule,
 			UnfoldedRuleLp rule,
+			int bodyIndex,
 			int iteration) {
+		if (rule instanceof FactPrefixRuleLp prefix && unfoldingRule instanceof BinaryRuleLp continuation)
+			return BinaryRuleLp.fromMatchedComposition(prefix.project(bodyIndex, iteration), continuation, iteration);
+		if (rule instanceof BinaryRuleLp first && unfoldingRule instanceof BinaryRuleLp second)
+			return BinaryRuleLp.fromMatchedComposition(first, second, iteration);
 
 		Function[] unfoldedBody = {
 				unfoldingRule.getBody(0)

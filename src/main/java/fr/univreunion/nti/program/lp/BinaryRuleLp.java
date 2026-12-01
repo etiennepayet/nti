@@ -25,6 +25,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import fr.univreunion.nti.term.Function;
@@ -50,6 +52,9 @@ import fr.univreunion.nti.term.Variable;
 
 public class BinaryRuleLp extends UnfoldedRuleLp {
 
+	/** Shared construction history, or null when unavailable. */
+	private final BinaryRuleLpProvenance provenance;
+
 	/**
 	 * Constructs a binary logic program rule from the given head,
 	 * body atom and iteration.
@@ -66,7 +71,115 @@ public class BinaryRuleLp extends UnfoldedRuleLp {
 	public BinaryRuleLp(
 			Function head, Function body, int iteration) {
 
+		this(head, body, iteration, null);
+	}
+
+	/**
+	 * Builds a binary rule with an optional construction history.
+	 *
+	 * @param head the head
+	 * @param body the single body atom
+	 * @param iteration the unfolding iteration
+	 * @param provenance the history, or null for an untracked rule
+	 */
+	BinaryRuleLp(Function head, Function body, int iteration, BinaryRuleLpProvenance provenance) {
 		super(head, new Function[] { body }, iteration);
+		this.provenance = provenance;
+	}
+
+	/**
+	 * Copies an original single-body clause into the binary unfolding domain.
+	 * The retained identity is a candidate origin, checked against the input
+	 * program and both clause sides before witness export.
+	 *
+	 * @param original the original input clause
+	 * @param iteration the initial unfolding iteration
+	 * @return a fresh binary variant retaining the input clause's identity
+	 * @throws IllegalArgumentException if the clause does not have one body atom
+	 */
+	public static BinaryRuleLp fromOriginal(RuleLp original, int iteration) {
+		if (original.getBodyLength() != 1)
+			throw new IllegalArgumentException("A direct binary origin needs one body atom");
+		return new BinaryRuleLp(original.getHead(), original.getBody(0), iteration,
+				BinaryRuleLpProvenance.original(original)).deepCopy();
+	}
+
+	/**
+	 * Retains the ordered histories of two already unified binary rules.
+	 * The caller must use fresh, variable-disjoint copies and unify the first
+	 * body with the second head. Export independently reconstructs this
+	 * composition; retained metadata alone never authorizes a witness.
+	 *
+	 * @param first the unified source rule
+	 * @param second the unified continuation
+	 * @param iteration the resulting unfolding iteration
+	 * @return the composed rule, sharing the supplied terms and immutable history
+	 */
+	public static BinaryRuleLp fromMatchedComposition(BinaryRuleLp first, BinaryRuleLp second, int iteration) {
+		return new BinaryRuleLp(first.getHead(), second.getBody(0), iteration,
+				BinaryRuleLpProvenance.compose(first.provenance, second.provenance));
+	}
+
+	/**
+	 * Expands the retained history in SLD execution order, on demand.
+	 *
+	 * @return an immutable list of original clause identities, or empty if
+	 * provenance is unavailable, exceeds 4096 steps, or extraction is interrupted
+	 */
+	public Optional<List<RuleLp>> getOriginalClauseSequence() {
+		return this.provenance == null ? Optional.empty() : this.provenance.clauses();
+	}
+
+	/**
+	 * Returns original actions, scopes for complete fact derivations, and pending
+	 * suffix annotations. The trace retains prefix resolution before projection.
+	 *
+	 * @return the bounded immutable trace, or empty when unavailable/interrupted
+	 */
+	public Optional<List<LpDerivationStep>> getDerivationSteps() {
+		return this.provenance == null ? Optional.empty() : this.provenance.derivationSteps();
+	}
+
+	/**
+	 * Shares the immutable history with a derived fact that closes this macro.
+	 *
+	 * @return the candidate history, or null
+	 */
+	BinaryRuleLpProvenance provenance() {
+		return this.provenance;
+	}
+
+	/**
+	 * Returns the direct input-clause identity, when explicitly retained.
+	 * Semantic unfolding does not preserve this direct-origin metadata.
+	 *
+	 * @return the candidate original clause, or empty
+	 */
+	public Optional<RuleLp> getDirectOriginalRule() {
+		return this.provenance == null ? Optional.empty() : this.provenance.directOriginal();
+	}
+
+	/**
+	 * Copies both sides with shared variables and preserves construction provenance.
+	 *
+	 * @param iteration the iteration assigned to the copy
+	 * @return a fresh binary rule with the same candidate input origin
+	 */
+	@Override
+	public BinaryRuleLp deepCopy(int iteration) {
+		Map<Term, Term> copies = new HashMap<>();
+		return new BinaryRuleLp((Function) this.head.deepCopy(copies),
+				(Function) this.body[0].deepCopy(copies), iteration, this.provenance);
+	}
+
+	/**
+	 * Copies this rule while preserving its iteration and construction provenance.
+	 *
+	 * @return a fresh binary variant
+	 */
+	@Override
+	public BinaryRuleLp deepCopy() {
+		return deepCopy(getIteration());
 	}
 
 	/**

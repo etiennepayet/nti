@@ -21,10 +21,15 @@ package fr.univreunion.nti.program.trs.prooftech;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.OriginalTrsRules;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Position;
@@ -547,12 +552,67 @@ final class UnaryBlockShuttleGrowth {
 			int ruleNumber,
 			Position position) {}
 
-	/** Proof argument for modular block growth between equal boundaries. */
+	/**
+	 * Proof argument for modular block growth between equal boundaries.
+	 *
+	 * @param schema the recognized schema and complete residue table
+	 * @param start the initial term with counter zero
+	 * @param result the result of the sampled two-phase prefix
+	 * @param steps the sampled rewrite steps for textual output
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
 	private record BlockMarkerGrowthArgument(
 			BlockMarkerSchema schema,
 			Term start,
 			Term result,
 			List<RewriteStep> steps) implements Argument {
+
+		/**
+		 * Exports activation, right transport, optional boundary switches and
+		 * left transport. Switches selected for several residues share one block;
+		 * their order is the first occurrence in the complete residue table.
+		 * <p>
+		 * Starting at b(L(a^n(b(x)))), initially n = 0, activate once and move
+		 * right q = floor((n+g)/r) times. Execute only the switch selected for
+		 * n modulo the period, once, and move left (qm+c)/l times. The result is
+		 * b(L(a^(qm+c+d)(b(x)))). The certified table ensures divisibility and
+		 * strict growth for every n; induction therefore justifies infinitely
+		 * many passes. The first block is always executed, even if q = 0.
+		 * <p>
+		 * Activation stays at the root. For the other actions, {@code any}
+		 * admits the marker positions along the spine, which vary within and
+		 * between passes. No sampled prefix is treated as a repeating sequence.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the witness, or an empty optional if the program is not a TRS
+		 * @throws IllegalArgumentException if a selected rule is absent from the TRS
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			if (!(originalProgram instanceof Trs trs)) return Optional.empty();
+			List<List<WitnessAction>> blocks = new ArrayList<>();
+			blocks.add(block(trs, this.schema.activationRule(), "root"));
+			blocks.add(block(trs, this.schema.moveRightRule(), "any"));
+			blocks.addAll(this.schema.transitions().stream()
+					.map(transition -> transition.markerSwitch().rule()).distinct()
+					.map(rule -> block(trs, rule, "any")).toList());
+			blocks.add(block(trs, this.schema.moveLeftRule(), "any"));
+			return Optional.of(new DerivationWitness(DerivationWitness.Strategy.REWRITING,
+					this.start.toString(), List.of(), blocks, "root"));
+		}
+
+		/**
+		 * Builds a singleton block numbered by identity in the original TRS.
+		 *
+		 * @param original the original TRS
+		 * @param rule the selected schema rule
+		 * @param position the precise position or {@code any}
+		 * @return the singleton action block
+		 * @throws IllegalArgumentException if the rule is absent from the TRS
+		 */
+		private static List<WitnessAction> block(Trs original, NumberedRule rule, String position) {
+			return List.of(new WitnessAction(OriginalTrsRules.numberOf(original, rule.rule()), position));
+		}
 
 		@Override
 		public String getDetails(int indentation) {

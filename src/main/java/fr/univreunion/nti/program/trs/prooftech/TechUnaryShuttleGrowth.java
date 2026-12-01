@@ -21,12 +21,16 @@ package fr.univreunion.nti.program.trs.prooftech;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import fr.univreunion.nti.program.AnalysisContext;
 import fr.univreunion.nti.program.Argument;
 import fr.univreunion.nti.program.Proof;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Position;
@@ -323,6 +327,30 @@ public class TechUnaryShuttleGrowth implements ProofTechnique {
 	/** Proof argument for a certified unary-shuttle growth schema. */
 	private record UnaryShuttleGrowthArgument(
 			ShuttleGrowthWitness witness) implements Argument {
+
+		/**
+		 * Exports a rotated shuttle phase starting at R(2k+1,0).
+		 * Switching left, transferring left, switching right and transferring
+		 * right with counts 1, 2k+1, 1, 2k+2 yields R(2k+3,0).
+		 * Here numbers denote unary counters and k starts at zero.
+		 * Rotation makes the first block executable even in the initial state,
+		 * where the original right-transfer phase would be empty.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the elementary shuttle rewriting witness
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			ShuttleSchema schema = this.witness.schema();
+			return Optional.of(new DerivationWitness(
+					DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(
+							List.of(new WitnessAction(schema.switchToLeftRule().number(), "root")),
+							List.of(new WitnessAction(schema.transferLeftRule().number(), "root")),
+							List.of(new WitnessAction(schema.switchToRightRule().number(), "root")),
+							List.of(new WitnessAction(schema.transferRightRule().number(), "root"))),
+					"root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {

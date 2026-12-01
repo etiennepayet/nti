@@ -21,6 +21,7 @@ package fr.univreunion.nti.program.pattern;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.Substitution;
@@ -86,22 +87,56 @@ public abstract class PatternRule {
 	}
 
 	/**
-	 * Builds a pattern rule from precomputed elements. For internal uses only.
+	 * Copies precomputed analysis and its retained nontermination certificate.
+	 * The certificate must already use the same copied variables as the sides.
 	 *
-	 * @param left the left-hand side
-	 * @param right the right-hand side
-	 * @param iteration the unfolding iteration at which this rule is generated
-	 * @param nonTerminatingTerm a ground nonterminating term generated from this rule
-	 * @param alpha the <code>alpha</code> threshold
+	 * @param left the copied left pattern
+	 * @param right the copied right pattern
+	 * @param iteration the unfolding iteration
+	 * @param nonTerminatingTerm the copied ground certificate
+	 * @param alpha the nontermination threshold
+	 * @param certificate copied nontermination data, or null
 	 */
-	protected PatternRule(
-			SimplePatternTerm left, SimplePatternTerm right,
-			int iteration, Function nonTerminatingTerm, int alpha) {
+	protected PatternRule(SimplePatternTerm left, SimplePatternTerm right,
+			int iteration, Function nonTerminatingTerm, int alpha,
+			PatternNonTerminationCertificate certificate) {
 
 		this.left = left;
 		this.right = right;
 		this.iteration = iteration;
-		this.analysis = new PatternNonTerminationAnalysis(nonTerminatingTerm, alpha);
+		this.analysis = new PatternNonTerminationAnalysis(nonTerminatingTerm, alpha, certificate);
+	}
+
+	/**
+	 * Returns the retained coefficients of a directly recognized special rule.
+	 * Refactored and linear-system proofs have no direct coefficients.
+	 *
+	 * @return the immutable coefficients, or empty
+	 */
+	public Optional<SpecialRuleCoefficients> getDirectSpecialRuleCoefficients() {
+		return Optional.ofNullable(this.analysis.directCoefficients());
+	}
+
+	/**
+	 * Returns the retained direct or refactored special-rule analysis. Refactored
+	 * sides share variables with this rule and must be copied with the same map.
+	 * These data must be revalidated before exporting a derivation witness.
+	 *
+	 * @return the special-rule certificate, or empty for other analyses
+	 */
+	public Optional<SpecialRuleCertificate> getSpecialRuleCertificate() {
+		return Optional.ofNullable(this.analysis.specialRuleCertificate());
+	}
+
+	/**
+	 * Returns the retained special-rule or direct unary linear certificate.
+	 * Certificates must be revalidated before export; mutable refactored terms
+	 * must be copied with the same variable map as this rule's sides.
+	 *
+	 * @return the retained certificate, or empty for an unsupported analysis
+	 */
+	public Optional<PatternNonTerminationCertificate> getNonTerminationCertificate() {
+		return Optional.ofNullable(this.analysis.certificate());
 	}
 
 	/**

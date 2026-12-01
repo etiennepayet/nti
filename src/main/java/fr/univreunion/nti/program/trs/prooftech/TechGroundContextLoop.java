@@ -28,15 +28,19 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Set;
 
 import fr.univreunion.nti.program.AnalysisContext;
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.Proof;
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Position;
 import fr.univreunion.nti.term.Substitution;
@@ -595,6 +599,21 @@ public class TechGroundContextLoop implements ProofTechnique {
 
 	/** Proof argument built from a certified ground context loop. */
 	private record GroundContextLoopArgument(LoopWitness witness) implements Argument {
+
+		/**
+		 * Exports the ground loop with the position of its repeated occurrence.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the ground context-loop witness
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			return Optional.of(DerivationWitness.rewritingLoop(
+					this.witness.seed().toString(),
+					this.witness.steps().stream().map(step ->
+							WitnessAction.at(step.ruleNumber(), step.position())).toList(),
+					WitnessAction.formatPosition(this.witness.occurrence())));
+		}
 
 		@Override
 		public String getDetails(int indentation) {

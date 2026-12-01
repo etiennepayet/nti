@@ -23,10 +23,11 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.StreamSupport;
 
 import fr.univreunion.nti.program.lp.RuleLp;
 import fr.univreunion.nti.program.lp.patternunfolding.patternproducer.CorrectPatternRuleLpProducer;
-import fr.univreunion.nti.term.pattern.simple.SimplePatternTerm;
 
 /**
  * Collects correct pattern rules for a logic program.
@@ -131,9 +132,7 @@ public final class CorrectPatternRuleLpCollector {
 			if (!used.contains(rule)) {
 				if (rule.isFact()) {
 					// We add h^* to the result, where h is the head of rule.
-					SimplePatternTerm head =
-							SimplePatternTerm.of(rule.getHead());
-					result.add(PatternRuleLp.tryBuildFact(head, 0));
+					result.add(PatternRuleLp.fromOriginalFact(rule));
 				}
 
 				else if (rule.isBinary()) {
@@ -185,12 +184,8 @@ public final class CorrectPatternRuleLpCollector {
 	 * @return a list containing the provided rules
 	 */
 	private static LinkedList<RuleLp> copyOf(Iterable<RuleLp> rules) {
-		LinkedList<RuleLp> result = new LinkedList<>();
-
-		for (RuleLp r : rules)
-			result.add(r);
-
-		return result;
+		return StreamSupport.stream(rules.spliterator(), false)
+				.collect(Collectors.toCollection(LinkedList::new));
 	}
 
 	/** Prevents instantiation. */

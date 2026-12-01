@@ -34,6 +34,14 @@ import fr.univreunion.nti.program.Program;
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.OutputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.security.DigestInputStream;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.util.HexFormat;
 
 /**
  * A factory for creating programs from supported input files.
@@ -46,6 +54,7 @@ import java.io.IOException;
 
 public final class ProgramFactory {
 
+    /** Prevents instantiation of this utility class. */
     private ProgramFactory() {}
 
     /**
@@ -62,21 +71,53 @@ public final class ProgramFactory {
      */
     public static Program parse(String fileName) throws IOException {
         try (BufferedReader input = new BufferedReader(new FileReader(fileName))) {
-            if (fileName.endsWith(".pl"))
-                return new ParserLp(fileName, new ScannerLp(input)).parse();
-
-            if (fileName.endsWith(".ari"))
-                return new ParserAri(fileName, new ScannerAri(input)).parse();
-
-            if (fileName.endsWith(".xml"))
-                return new ParserXml(fileName, new ScannerXml(input)).parse();
-
-            if (fileName.endsWith(".trs"))
-                return new ParserTrs(fileName, new ScannerTrs(input)).parse();
-
-            if (fileName.endsWith(".srs"))
-                return new ParserSrs(fileName, new ScannerSrs(input)).parse();
+            return parse(fileName, input);
         }
+    }
+
+    /** The parsed program and the identity of its original input bytes. */
+    public record ParsedInput(Program program, String inputSha256) {}
+
+    /**
+     * Parses and hashes a single input stream, before character decoding.
+     * The digest includes the entire file, even if the parser stops early.
+     *
+     * @param fileName the input file
+     * @return the program and its lowercase SHA-256 digest
+     * @throws IOException if reading the file fails
+     */
+    public static ParsedInput parseWithInputSha256(String fileName) throws IOException {
+        MessageDigest digest;
+        try {
+            digest = MessageDigest.getInstance("SHA-256");
+        } catch (NoSuchAlgorithmException e) {
+            throw new IllegalStateException("SHA-256 is unavailable", e);
+        }
+        try (DigestInputStream bytes = new DigestInputStream(
+                Files.newInputStream(Path.of(fileName)), digest);
+             BufferedReader input = new BufferedReader(new InputStreamReader(bytes))) {
+            Program program = parse(fileName, input);
+            bytes.transferTo(OutputStream.nullOutputStream());
+            return new ParsedInput(program, HexFormat.of().formatHex(digest.digest()));
+        }
+    }
+
+    /** Selects the parser without reopening or normalizing the input. */
+    private static Program parse(String fileName, BufferedReader input) throws IOException {
+        if (fileName.endsWith(".pl"))
+            return new ParserLp(fileName, new ScannerLp(input)).parse();
+
+        if (fileName.endsWith(".ari"))
+            return new ParserAri(fileName, new ScannerAri(input)).parse();
+
+        if (fileName.endsWith(".xml"))
+            return new ParserXml(fileName, new ScannerXml(input)).parse();
+
+        if (fileName.endsWith(".trs"))
+            return new ParserTrs(fileName, new ScannerTrs(input)).parse();
+
+        if (fileName.endsWith(".srs"))
+            return new ParserSrs(fileName, new ScannerSrs(input)).parse();
 
         throw new IllegalArgumentException("unsupported program file: " + fileName);
     }

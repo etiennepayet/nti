@@ -155,6 +155,7 @@ public class PayetRuleUnfoldingDependencyPairProcessor extends DependencyPairPro
 		proof.printlnIfVerbose(this.toString(), indentation);
 
 		this.parameters.setVerboseMode(context.isInVerboseMode());
+		this.parameters.setWitnessRequested(context.isWitnessRequested());
 
 		// The TRS of the problem to solve.
 		Trs trs = problem.getTRS();
@@ -405,7 +406,7 @@ public class PayetRuleUnfoldingDependencyPairProcessor extends DependencyPairPro
 		TrsSyntacticLoopCollector syntacticLoopCollector =
 				new TrsSyntacticLoopCollector();
 		Iterator<UnfoldedRuleTrs> ruleIterator = syntacticLoopCollector.collectFrom(
-				problem.getDependencyPairs()).iterator();
+				problem.getDependencyPairs(), this.parameters.isWitnessRequested()).iterator();
 		Thread currentThread = Thread.currentThread();
 		while (!currentThread.isInterrupted() &&
 				!unfoldingContext.proof().isSuccess() &&

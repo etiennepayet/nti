@@ -19,6 +19,9 @@
 
 package fr.univreunion.nti.program.lp.binaryunfolding;
 
+import java.util.Optional;
+import fr.univreunion.nti.program.lp.Lp;
+import fr.univreunion.nti.program.witness.DerivationWitness;
 import fr.univreunion.nti.program.recurrentpair.RecurrentPair;
 import fr.univreunion.nti.program.lp.BinaryRuleLp;
 import fr.univreunion.nti.program.lp.Mode;
@@ -53,6 +56,9 @@ public class RecurrentPairLp implements NonTerminationWitness {
 	 * A recurrent pair constructed from R1 and R2.
 	 */
 	private final RecurrentPair recurrentPair;
+	/** Candidate macros retained for independent original-clause reconstruction. */
+	private final BinaryRuleLp firstSource;
+	private final BinaryRuleLp secondSource;
 
 	/**
 	 * Builds an incomplete recurrent pair containing
@@ -72,6 +78,8 @@ public class RecurrentPairLp implements NonTerminationWitness {
 
 		this.pendingSecondRule = secondRule;
 		this.recurrentPair = null;
+		this.firstSource = null;
+		this.secondSource = null;
 	}
 
 	/**
@@ -80,13 +88,16 @@ public class RecurrentPairLp implements NonTerminationWitness {
 	 * This internal constructor assumes that the provided abstract
 	 * recurrent pair is non-<code>null</code>.
 	 *
-	 * @param recurrentPair the abstract recurrent pair built from R1
-	 * and R2
+	 * @param recurrentPair the abstract recurrent pair built from R1 and R2
+	 * @param firstSource the candidate first binary macro
+	 * @param secondSource the candidate second binary macro
 	 */
-	private RecurrentPairLp(RecurrentPair recurrentPair) {
+	private RecurrentPairLp(RecurrentPair recurrentPair, BinaryRuleLp firstSource, BinaryRuleLp secondSource) {
 
 		this.pendingSecondRule = null;
 		this.recurrentPair = recurrentPair;
+		this.firstSource = firstSource;
+		this.secondSource = secondSource;
 	}
 
 	/**
@@ -104,7 +115,7 @@ public class RecurrentPairLp implements NonTerminationWitness {
 		RecurrentPair recurrentPair =
 				tryBuildRecurrentPair(firstRule, secondRule);
 		if (recurrentPair == null) return null;
-		return new RecurrentPairLp(recurrentPair);
+		return new RecurrentPairLp(recurrentPair, firstRule, secondRule);
 	}
 
 	/**
@@ -269,6 +280,19 @@ public class RecurrentPairLp implements NonTerminationWitness {
 			if (!term.get(argumentIndex).isGround())
 				return false;
 		return true;
+	}
+
+	/**
+	 * Reconstructs both macros and the recurrent criterion before exporting.
+	 * Incomplete pairs and unsupported original histories remain unavailable.
+	 *
+	 * @param original the original input program
+	 * @param mode the mode claimed by the argument
+	 * @param query the claimed starting query
+	 * @return a verified leftmost witness, or empty
+	 */
+	public Optional<DerivationWitness> getWitness(Lp original, Mode mode, Function query) {
+		return RecurrentPairLpWitness.extract(this.firstSource, this.secondSource, original, mode, query);
 	}
 
 	/**

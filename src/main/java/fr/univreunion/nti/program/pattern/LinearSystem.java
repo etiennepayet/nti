@@ -200,6 +200,44 @@ public class LinearSystem {
 	}
 
 	/**
+	 * Extracts a natural affine continuation for a single parameter. A nonzero
+	 * row fixes both coefficients; all rows are then checked exactly. When all
+	 * left coefficients vanish, the identity continuation is chosen if valid.
+	 * This method does not change the general solver or its search order.
+	 *
+	 * @return the unary certificate, or null for other dimensions or no solution
+	 */
+	UnaryLinearCertificate findUnaryCertificate() {
+		if (this.variableCount != 1) return null;
+		UnaryLinearCertificate candidate = new UnaryLinearCertificate(1, 0);
+		int row = 0;
+		while (row < this.equationCount && this.a[row][0] == 0) row++;
+		if (row < this.equationCount) {
+			int coefficient = this.a[row][0];
+			int slope = this.b[row][0];
+			int constant = this.b[row][1];
+			if (constant < 0 || slope % coefficient != 0 || constant % coefficient != 0) return null;
+			candidate = new UnaryLinearCertificate(slope / coefficient, constant / coefficient);
+		}
+		return acceptsUnaryCertificate(candidate) ? candidate : null;
+	}
+
+	/**
+	 * Verifies A*a = C and A*b = d for the proposed unary continuation.
+	 * Products of two nonnegative int coefficients fit in long arithmetic.
+	 *
+	 * @param certificate the proposed affine continuation
+	 * @return true if this is a unary system and every equation is satisfied
+	 */
+	boolean acceptsUnaryCertificate(UnaryLinearCertificate certificate) {
+		if (this.variableCount != 1) return false;
+		for (int row = 0; row < this.equationCount; row++)
+			if ((long) this.a[row][0] * certificate.multiplier() != this.b[row][0] ||
+					(long) this.a[row][0] * certificate.offset() != this.b[row][1]) return false;
+		return true;
+	}
+
+	/**
 	 * Checks whether {@code Az = rightHandSide} has a natural solution.
 	 *
 	 * @param rightHandSide the right-hand side to consider
@@ -454,6 +492,17 @@ public class LinearSystem {
 		@Override
 		public int hashCode() {
 			return 31 * this.column + Arrays.hashCode(this.residual);
+		}
+
+		/**
+		 * Returns a representation including the residual array's contents.
+		 *
+		 * @return the column and residual values of this search state
+		 */
+		@Override
+		public String toString() {
+			return "SearchState[column=" + this.column + ", residual="
+					+ Arrays.toString(this.residual) + "]";
 		}
 	}
 

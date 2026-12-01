@@ -5,10 +5,10 @@
     "codeRepository": "https://github.com/etiennepayet/nti",
     "dateCreated": "2007-05-21",
     "datePublished": "2007-05-21",
-    "dateModified": "2026-09-12",
+    "dateModified": "2026-12-01",
     "name": "NTI",
-    "version": "2026.09",
-    "description": "NTI is a termination and nontermination analyzer for term rewrite systems and logic programs.",
+    "version": "2026.12",
+    "description": "NTI is a termination and nontermination analyzer for term rewrite systems and logic programs. It can export nontermination witnesses in JSON for supported proof families.",
     "applicationCategory": "Computer Science",
     "developmentStatus": "active",
     "funder": {
@@ -19,7 +19,8 @@
         "Termination",
         "Nontermination",
         "Term Rewriting",
-        "Logic Programming"
+        "Logic Programming",
+        "Nontermination Witnesses"
     ],
     "programmingLanguage": [
         "Java 21"

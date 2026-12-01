@@ -20,10 +20,17 @@
 package fr.univreunion.nti.program.trs.argument;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.trs.RuleTrs;
+import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.OriginalTrsRules;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.Variable;
 
 /**
@@ -52,6 +59,27 @@ public class ArgumentGeneralized implements Argument {
 	public ArgumentGeneralized(RuleTrs rule) {
 		this.rule = rule;
 	}
+
+	/**
+	 * Exports the generalized-rule witness using an unrestricted position.
+	 *
+	 * @param originalProgram the original program underlying this proof
+	 * @return the witness, or an empty optional if the original program is not a TRS
+	 */
+	@Override
+	public Optional<DerivationWitness> getWitness(Program originalProgram) {
+		if (!(originalProgram instanceof Trs trs))
+			return Optional.empty();
+		// An extra RHS variable may be instantiated with the starting term at
+		// every step. Its occurrence supplies the next redex, including when
+		// that occurrence is at the root.
+		return Optional.of(DerivationWitness.rewritingLoop(
+				this.rule.getLeft().toString(),
+				List.of(new WitnessAction(
+						OriginalTrsRules.numberOf(trs, this.rule),
+						"any")), "root"));
+	}
+
 
 	/**
 	 * Returns a detailed String representation of

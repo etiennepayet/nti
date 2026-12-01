@@ -19,6 +19,10 @@
 
 package fr.univreunion.nti.program;
 
+import java.util.Optional;
+
+import fr.univreunion.nti.program.witness.DerivationWitness;
+
 /**
  * A proof argument.
  *
@@ -26,6 +30,18 @@ package fr.univreunion.nti.program;
  */
 
 public interface Argument {
+
+	/**
+	 * Exports this proof's derivation using original-program rule identifiers.
+	 * An empty result means that this proof family does not yet support export;
+	 * it does not change the result of the proof.
+	 *
+	 * @param originalProgram the original program used to identify witness rules
+	 * @return the exported witness, or an empty optional if export is unsupported
+	 */
+	default Optional<DerivationWitness> getWitness(Program originalProgram) {
+		return Optional.empty();
+	}
 
 	/**
 	 * Returns a detailed String representation of

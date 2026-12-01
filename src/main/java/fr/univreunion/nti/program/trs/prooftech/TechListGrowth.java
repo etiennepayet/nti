@@ -26,13 +26,17 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import fr.univreunion.nti.program.AnalysisContext;
 import fr.univreunion.nti.program.Argument;
 import fr.univreunion.nti.program.Proof;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Position;
@@ -1131,6 +1135,27 @@ public class TechListGrowth implements ProofTechnique {
 	private record ListGrowthArgument(
 			ListGrowthWitness witness) implements Argument {
 
+		/**
+		 * Exports growth, list traversal and the predicate base case.
+		 * For a list of length n, counts 1, n, 1 produce a list of length n+1.
+		 * Starting with the empty list justifies all passes by induction,
+		 * for both supported choices of the new head.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the direct list-growth rewriting witness
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			ListGrowthSchema schema = this.witness.schema();
+			return Optional.of(new DerivationWitness(
+					DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(
+							List.of(new WitnessAction(schema.growthRule().number(), "root")),
+							List.of(new WitnessAction(schema.traversalRule().number(), "1")),
+							List.of(new WitnessAction(schema.baseRule().number(), "1"))),
+					"root"));
+		}
+
 		@Override
 		public String getDetails(int indentation) {
 			return formatRewriteSteps(this.witness.steps(), indentation);
@@ -1173,6 +1198,30 @@ public class TechListGrowth implements ProofTechnique {
 	private record GuardedListGrowthArgument(
 			GuardedListGrowthWitness witness) implements Argument {
 
+		/**
+		 * Exports the guarded schema with counts 1, n, 1 at list length n.
+		 * The first block grows the list and checks the fixed element.
+		 * The second traverses the old list; the last closes the list check
+		 * and the conjunction. The resulting state has list length n+1
+		 * and the same fixed element, establishing the induction invariant.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the guarded list-growth rewriting witness
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			GuardedListGrowthSchema schema = this.witness.schema();
+			return Optional.of(new DerivationWitness(
+					DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(
+							List.of(new WitnessAction(schema.growthRule().number(), "root"),
+									new WitnessAction(schema.elementBaseRule().number(), "1.1")),
+							List.of(new WitnessAction(schema.traversalRule().number(), "1.2")),
+							List.of(new WitnessAction(schema.listBaseRule().number(), "1.2"),
+									new WitnessAction(schema.conjunctionRule().number(), "1"))),
+					"root"));
+		}
+
 		@Override
 		public String getDetails(int indentation) {
 			return formatRewriteSteps(this.witness.steps(), indentation);
@@ -1213,6 +1262,33 @@ public class TechListGrowth implements ProofTechnique {
 	/** Proof argument for an evaluator-mediated list-growth schema. */
 	private record EvaluatorListGrowthArgument(
 			EvaluatorListGrowthWitness witness) implements Argument {
+
+		/**
+		 * Exports the evaluator schema with counts 1, n, 1 at list length n.
+		 * The last block closes the predicate and evaluates the next list.
+		 * The retained symbolic path remains valid under substitution of the
+		 * current list and adds one constructor, establishing the invariant
+		 * for the next pass. It may have no steps; the base action still
+		 * makes the last block nonempty.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the evaluator-mediated list-growth rewriting witness
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			EvaluatorListGrowthSchema schema = this.witness.schema();
+			List<WitnessAction> finish = new ArrayList<>();
+			finish.add(new WitnessAction(schema.baseRule().number(), "1"));
+			for (EvaluatorStep step : schema.evaluatorPath().steps())
+				finish.add(WitnessAction.at(
+						step.rule().number(), new Position(1).append(step.position())));
+			return Optional.of(new DerivationWitness(
+					DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(
+							List.of(new WitnessAction(schema.growthRule().number(), "root")),
+							List.of(new WitnessAction(schema.traversalRule().number(), "1")),
+							finish), "root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {
@@ -1256,6 +1332,41 @@ public class TechListGrowth implements ProofTechnique {
 	/** Proof argument for a length-guarded list-growth schema. */
 	private record LengthGuardedListGrowthArgument(
 			LengthGuardedListGrowthWitness witness) implements Argument {
+
+		/**
+		 * Exports the length-guarded schema with counts 1, n, 1.
+		 * After growth, one right length step and one equality step leave
+		 * eq(length(Ln),length(Ln)). Each middle block traverses both lists
+		 * once and removes the resulting successors immediately. Thus the
+		 * same precise positions suffice for all n repetitions.
+		 * The final block closes both lengths and equality, then applies
+		 * the symbolic evaluator path, which adds one list constructor.
+		 * Starting at n=0, these blocks preserve the growth invariant.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the length-guarded list-growth rewriting witness
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			LengthGuardedListGrowthSchema schema = this.witness.schema();
+			List<WitnessAction> finish = new ArrayList<>(List.of(
+					new WitnessAction(schema.lengthBaseRule().number(), "1.1"),
+					new WitnessAction(schema.lengthBaseRule().number(), "1.2"),
+					new WitnessAction(schema.equalityBaseRule().number(), "1")));
+			for (EvaluatorStep step : schema.evaluatorPath().steps())
+				finish.add(WitnessAction.at(
+						step.rule().number(), new Position(1).append(step.position())));
+			return Optional.of(new DerivationWitness(
+					DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(
+							List.of(new WitnessAction(schema.growthRule().number(), "root"),
+									new WitnessAction(schema.lengthTraversalRule().number(), "1.2"),
+									new WitnessAction(schema.equalityTraversalRule().number(), "1")),
+							List.of(new WitnessAction(schema.lengthTraversalRule().number(), "1.1"),
+									new WitnessAction(schema.lengthTraversalRule().number(), "1.2"),
+									new WitnessAction(schema.equalityTraversalRule().number(), "1")),
+							finish), "root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {

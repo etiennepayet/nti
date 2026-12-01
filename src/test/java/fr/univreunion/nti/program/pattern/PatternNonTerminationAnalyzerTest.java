@@ -75,6 +75,9 @@ class PatternNonTerminationAnalyzerTest {
 		assertNotNull(analysis.nonTerminatingTerm());
 		assertEquals(0, analysis.alpha());
 		assertEquals("p(0)", analysis.nonTerminatingTerm().toString());
+		assertNotNull(analysis.directCoefficients());
+		assertEquals(2, analysis.directCoefficients().k());
+		assertNull(analysis.specialRuleCertificate().refactoring());
 	}
 
 	@Test
@@ -103,6 +106,9 @@ class PatternNonTerminationAnalyzerTest {
 		assertNotNull(analysis.nonTerminatingTerm());
 		assertEquals(0, analysis.alpha());
 		assertEquals("p(0,0)", analysis.nonTerminatingTerm().toString());
+		assertNull(analysis.directCoefficients());
+		assertNull(analysis.specialRuleCertificate());
+		assertNull(analysis.certificate());
 	}
 
 	@Test
@@ -118,6 +124,9 @@ class PatternNonTerminationAnalyzerTest {
 		assertNotNull(analysis.nonTerminatingTerm());
 		assertEquals(0, analysis.alpha());
 		assertEquals("p(0)", analysis.nonTerminatingTerm().toString());
+		assertNull(analysis.directCoefficients());
+		assertNotNull(analysis.specialRuleCertificate().refactoring());
+		assertEquals(0, analysis.specialRuleCertificate().coefficients().k());
 	}
 
 	@Test

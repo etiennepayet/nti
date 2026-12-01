@@ -20,6 +20,7 @@
 package fr.univreunion.nti;
 
 import java.io.IOException;
+import java.nio.file.Path;
 
 import fr.univreunion.nti.parse.ProgramFactory;
 import fr.univreunion.nti.program.lp.Lp;
@@ -66,12 +67,27 @@ final class NtiRunner {
 	 * Parses and analyzes the program specified by the options.
 	 *
 	 * @param options the options specifying how NTI must analyze the program
+	 * @param printer the printer receiving analysis output and export diagnostics
 	 * @throws IOException if an I/O error occurs while processing the file
 	 */
 	void analyze(Options options, Printer printer) throws IOException {
+		Path witnessDestination = options.getWitnessJsonPath() == null ? null :
+				Path.of(options.getWitnessJsonPath());
+		if (witnessDestination != null)
+			WitnessExporter.checkDestination(witnessDestination);
 
 		// We build the program to analyze.
-		Program program = ProgramFactory.parse(options.getFileName());
+		Program program;
+		String inputSha256;
+		if (witnessDestination != null) {
+			ProgramFactory.ParsedInput parsedInput =
+					ProgramFactory.parseWithInputSha256(options.getFileName());
+			program = parsedInput.program();
+			inputSha256 = parsedInput.inputSha256();
+		} else {
+			program = ProgramFactory.parse(options.getFileName());
+			inputSha256 = null;
+		}
 
 		// Then, we analyze it.
 		switch (options.getAction()) {
@@ -88,7 +104,7 @@ final class NtiRunner {
 			// By default, we try a termination proof.
 			AnalysisContext context = new AnalysisContext(
 					options.getVerbosity(),
-					options.getPathToCti());
+					options.getPathToCti(), witnessDestination != null);
 			Proof proof = program.proveTermination(context);
 			// We print a message about the OS name at
 			// the end of the proof.
@@ -102,6 +118,8 @@ final class NtiRunner {
 			printer.println(
 					"Total number of generated unfolded rules = " +
 							context.getGeneratedRules());
+			if (witnessDestination != null)
+				WitnessExporter.export(proof, program, inputSha256, witnessDestination, printer);
 			break;
 		}
 	}
@@ -198,12 +216,15 @@ final class NtiRunner {
 		printer.println("'options' (optional) can be:");
 		printer.println("   -v: verbose mode (for printing proof details in the final output)");
 		printer.println("   -vv: very verbose mode (also print work retained from every prover thread)");
+		printer.println("   -witness-json=path: write a supported nontermination witness as JSON");
+		printer.println("    Requires an input file and -prove (the default); the output must not exist.");
+		printer.println("    Unsupported proof families and YES/MAYBE results do not produce a file.");
 		printer.println("   -cti=path: set the path to cTI (for proving termination of logic programs)");
 		printer.println("    Without cTI, NTI still runs its internal binary and pattern unfolding analyses.");
 		printer.println("    Besides searching for nontermination, binary unfolding can also prove termination");
 		printer.println("    when an unfolding iteration generates no rules.");
 		printer.println("-cti=path requires a non-blank path; -cti and -cti= are errors.");
-		printer.println("Only -cti and -patunf accept an attached =value. Other actions and options");
+		printer.println("Only -cti, -patunf and -witness-json accept an attached =value. Other actions and options");
 		printer.println("reject attached values, including empty ones (for example, --help= or -v=1).");
 		printer.println("Invalid arguments are rejected before any input file is read, with a nonzero exit code.");
 		printer.println("To bound the complete execution time, use an external process supervisor");

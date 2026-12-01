@@ -22,6 +22,7 @@ package fr.univreunion.nti.program.trs;
 import java.util.HashMap;
 import java.util.Map;
 
+import fr.univreunion.nti.program.witness.UnfoldingDerivation;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.Position;
 import fr.univreunion.nti.term.Term;
@@ -35,6 +36,12 @@ import fr.univreunion.nti.term.Variable;
  */
 
 public class RuleTrs {
+
+	/** Input-rule identity retained by ordinary deep copies. */
+	private RuleTrs originalRule = this;
+
+	/** Optional immutable original-rule derivation; absent after unsupported transformations. */
+	protected UnfoldingDerivation derivation;
 
 	/**
 	 * The left-hand side of this rule.
@@ -69,6 +76,33 @@ public class RuleTrs {
 	}
 	
 	/**
+	 * Returns the source identity retained by deep copying this rule.
+	 *
+	 * @return the source rule, which need not belong to the analyzed input
+	 */
+	public RuleTrs getOriginalRule() {
+		return this.originalRule;
+	}
+
+	/**
+	 * Returns the optional provenance attached to this rule.
+	 *
+	 * @return the derivation, or {@code null} when none has been retained
+	 */
+	public UnfoldingDerivation getDerivation() {
+		return this.derivation;
+	}
+
+	/**
+	 * Attaches provenance to a newly constructed rule without changing its terms.
+	 *
+	 * @param derivation the immutable derivation, or {@code null} if unsupported
+	 */
+	public void setDerivation(UnfoldingDerivation derivation) {
+		this.derivation = derivation;
+	}
+
+	/**
 	 * Returns a deep copy of this rule i.e., a rule
 	 * whose left-hand and right-hand sides are deep
 	 * copies of those of this rule.
@@ -101,9 +135,12 @@ public class RuleTrs {
 	 * @return a deep copy of this rule
 	 */
 	public RuleTrs deepCopy(Map<Term,Term> copies) {
-		return new RuleTrs(
+		RuleTrs copy = new RuleTrs(
 				(Function) this.left.deepCopy(copies),
 				this.right.deepCopy(copies));
+		copy.originalRule = this.originalRule;
+		copy.derivation = this.derivation;
+		return copy;
 	}
 
 	/**

@@ -19,12 +19,18 @@
 
 package fr.univreunion.nti.program.trs.argument;
 
+import java.util.Optional;
+
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.recurrentpair.FormattedRecurrentPairCertificate;
 import fr.univreunion.nti.program.recurrentpair.RecurrentPair;
 import fr.univreunion.nti.program.recurrentpair.RecurrentPairFormatter;
 import fr.univreunion.nti.program.trs.ParentTrs;
+import fr.univreunion.nti.program.trs.Trs;
 import fr.univreunion.nti.program.trs.ruleunfolding.comp.UnfoldedRuleTrsComp;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.RecurrentPairWitness;
 
 /**
  * A nontermination proof argument in term rewriting.
@@ -65,6 +71,18 @@ public class ArgumentRecurrentPairTrs implements Argument {
 
 		this.recPair = recPair;
 		this.unfolded = unfolded;
+	}
+
+	/**
+	 * Reconstructs both recurrent chains from the original TRS rules.
+	 *
+	 * @param original the original program providing rule identities and numbering
+	 * @return the verified JSON witness model, or an empty optional if unavailable
+	 */
+	@Override
+	public Optional<DerivationWitness> getWitness(Program original) {
+		return original instanceof Trs trs ?
+				RecurrentPairWitness.from(trs, this.recPair, this.unfolded) : Optional.empty();
 	}
 
 	/**

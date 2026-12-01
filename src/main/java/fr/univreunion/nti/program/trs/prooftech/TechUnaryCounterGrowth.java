@@ -21,12 +21,17 @@ package fr.univreunion.nti.program.trs.prooftech;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import fr.univreunion.nti.program.AnalysisContext;
 import fr.univreunion.nti.program.Argument;
 import fr.univreunion.nti.program.Proof;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.OriginalTrsRules;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Position;
@@ -736,9 +741,72 @@ public class TechUnaryCounterGrowth implements ProofTechnique {
 			Term result,
 			List<RewriteStep> steps) {}
 
-	/** Proof argument for a certified unary-counter growth schema. */
+	/**
+	 * Builds a singleton block numbered by identity in the original TRS.
+	 *
+	 * @param original the original TRS
+	 * @param rule the matched schema rule
+	 * @param position the precise position or {@code any}
+	 * @return the singleton action block
+	 * @throws IllegalArgumentException if the rule is absent from the TRS
+	 */
+	private static List<WitnessAction> block(Trs original, NumberedRule rule, String position) {
+		return List.of(action(original, rule, position));
+	}
+
+	/**
+	 * Builds an action numbered by identity in the original TRS.
+	 *
+	 * @param original the original TRS
+	 * @param rule the matched schema rule
+	 * @param position the precise position or {@code any}
+	 * @return the original-rule action
+	 * @throws IllegalArgumentException if the rule is absent from the TRS
+	 */
+	private static WitnessAction action(Trs original, NumberedRule rule, String position) {
+		return new WitnessAction(OriginalTrsRules.numberOf(original, rule.rule()), position);
+	}
+
+	/**
+	 * Proof argument for a certified unary-counter growth schema.
+	 *
+	 * @param witness the matched schema and sampled first growth phase
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
 	private record UnaryCounterGrowthArgument(
 			CounterGrowthWitness witness) implements Argument {
+
+		/**
+		 * Exports one decrement and one complete doubling per pass, rather than
+		 * an entire exponential growth phase. Write p and q for the positive
+		 * unary counters at a pass boundary, initially (p,q) = (1,2).
+		 * Execute the decrement once, the recursive doubling p times, and its
+		 * zero case once. This gives f(2p,q-1). Execute the reset once if q = 1,
+		 * otherwise skip it. The next state is thus f(1,2p) or f(2p,q-1).
+		 * Both counters remain positive, so induction enables infinitely many
+		 * passes with a nonempty first block.
+		 * <p>
+		 * The two state transitions stay at the root. Doubling actions use
+		 * {@code any}: choose successive positions in the first argument,
+		 * descending through two constructors after each recursive step, then
+		 * apply the zero case at the remaining d(0). The sampled first phase is
+		 * not used as a repeating sequence.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the witness, or an empty optional if the program is not a TRS
+		 * @throws IllegalArgumentException if a schema rule is absent from the TRS
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			if (!(originalProgram instanceof Trs trs)) return Optional.empty();
+			CounterSchema schema = this.witness.schema();
+			return Optional.of(new DerivationWitness(DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(
+							block(trs, schema.firstRule(), "root"),
+							block(trs, schema.doublingRule(), "any"),
+							block(trs, schema.zeroRule(), "any"),
+							block(trs, schema.secondRule(), "root")), "root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {
@@ -774,9 +842,51 @@ public class TechUnaryCounterGrowth implements ProofTechnique {
 		}
 	}
 
-	/** Proof argument for arithmetic unary-counter growth. */
+	/**
+	 * Proof argument for arithmetic unary-counter growth.
+	 *
+	 * @param witness the matched arithmetic schema and sampled first phase
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
 	private record ArithmeticCounterGrowthArgument(
 			ArithmeticGrowthWitness witness) implements Argument {
+
+		/**
+		 * Exports seven blocks with repetition counts 1,q,1,1,p,1,p from
+		 * f(true,p,q), where numbers denote unary counters. Initially (p,q)
+		 * is (2,1). The first three blocks trigger growth and check p &gt; q;
+		 * the next three expand double(p) into p nested additions of two.
+		 * The final block performs two recursive additions and their zero case,
+		 * repeated p times, innermost first, yielding f(true,2p,q+1).
+		 * Since 2p &gt; q+1 whenever p &gt; q and q &gt;= 0, induction enables
+		 * infinitely many passes, each with its mandatory initial transition.
+		 * <p>
+		 * Growth, comparison and the double wrapper have fixed positions.
+		 * Multiplication and addition use {@code any} to select the nested calls.
+		 * Within each addition triple, the accumulating presentation keeps its
+		 * position, whereas the constructor presentation descends one child
+		 * after each recursive step. Both reduce plus(2,t) to s(s(t)).
+		 * These choices follow the schema, not the sampled first phase.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the witness, or an empty optional if the program is not a TRS
+		 * @throws IllegalArgumentException if a schema rule is absent from the TRS
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			if (!(originalProgram instanceof Trs trs)) return Optional.empty();
+			ArithmeticSchema schema = this.witness.schema();
+			WitnessAction addition = action(trs, schema.plusRule(), "any");
+			return Optional.of(new DerivationWitness(DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(
+							block(trs, schema.growthRule(), "root"),
+							block(trs, schema.comparisonRule(), "1"),
+							block(trs, schema.positiveRule(), "1"),
+							block(trs, schema.doubleRule(), "2"),
+							block(trs, schema.timesRule(), "any"),
+							block(trs, schema.timesBaseRule(), "any"),
+							List.of(addition, addition, action(trs, schema.plusBaseRule(), "any"))), "root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {

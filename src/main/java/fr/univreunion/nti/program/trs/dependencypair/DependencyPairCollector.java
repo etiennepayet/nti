@@ -24,7 +24,9 @@ import java.util.List;
 
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.UnfoldingDerivation;
 import fr.univreunion.nti.term.Function;
+import fr.univreunion.nti.term.Position;
 import fr.univreunion.nti.term.Term;
 
 /**
@@ -46,12 +48,16 @@ public class DependencyPairCollector {
 
 		for (RuleTrs rule : trs) {
 			Term right = rule.getRight();
-			right.forEachSubterm(subterm -> {
-				if (trs.isRootDefined(subterm))
-					dependencyPairs.add(new RuleTrs(
+			for (Position position : right) {
+				Term subterm = right.get(position);
+				if (trs.isRootDefined(subterm)) {
+					RuleTrs pair = new RuleTrs(
 							(Function) rule.getLeft().toTuple(),
-							subterm.toTuple()));
-			});
+							subterm.toTuple());
+					pair.setDerivation(UnfoldingDerivation.input(rule, position));
+					dependencyPairs.add(pair);
+				}
+			}
 		}
 
 		return new DependencyPairs(dependencyPairs);

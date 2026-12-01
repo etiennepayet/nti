@@ -20,12 +20,16 @@
 package fr.univreunion.nti.program.trs.prooftech;
 
 import java.util.List;
+import java.util.Optional;
 
 import fr.univreunion.nti.program.AnalysisContext;
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.Proof;
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Position;
@@ -164,6 +168,21 @@ public class TechOwlRule implements ProofTechnique {
 
 	/** Proof argument for the occurrence-count invariant of an Owl rule. */
 	private record OwlRuleArgument(OwlWitness witness) implements Argument {
+
+		/**
+		 * Exports the Owl invariant as repeated applications at any position.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the Owl-rule witness
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			// The invariant ensures another application of this same rule forever.
+			return Optional.of(DerivationWitness.rewritingLoop(
+					this.witness.source().toString(),
+					List.of(new WitnessAction(this.witness.owlRule().ruleNumber(), "any")),
+					"root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {

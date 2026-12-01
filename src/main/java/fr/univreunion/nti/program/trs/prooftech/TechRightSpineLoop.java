@@ -26,13 +26,17 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import fr.univreunion.nti.program.AnalysisContext;
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.Proof;
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Term;
@@ -181,10 +185,10 @@ public class TechRightSpineLoop implements ProofTechnique {
 		if (codes.isEmpty() || codes.size() > MAX_ALPHABET_SIZE)
 			return null;
 
-		List<EncodedRule> encodedRules = new ArrayList<>();
-		for (SpineRule rule : rules)
-			encodedRules.add(new EncodedRule(
-					rule.ruleNumber(), encode(rule.left(), codes), encode(rule.right(), codes)));
+		List<EncodedRule> encodedRules = rules.stream()
+				.map(rule -> new EncodedRule(
+						rule.ruleNumber(), encode(rule.left(), codes), encode(rule.right(), codes)))
+				.toList();
 		return new EncodedSystem(
 				rules.getFirst().spine(), List.copyOf(codes.keySet()), encodedRules);
 	}
@@ -356,6 +360,32 @@ public class TechRightSpineLoop implements ProofTechnique {
 
 	/** Proof argument built from a right-spine context loop. */
 	private record RightSpineLoopArgument(LoopWitness witness) implements Argument {
+
+		/**
+		 * Exports the word derivation using positions on the right spine.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the right-spine context-loop witness
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			return Optional.of(DerivationWitness.rewritingLoop(
+					certificate(),
+					this.witness.steps().stream().map(step -> new WitnessAction(
+							step.rule().ruleNumber(), spinePosition(step.position()))).toList(),
+					spinePosition(this.witness.occurrence())));
+		}
+
+		/**
+		 * Converts a word offset into a position on the right spine.
+		 * Each character of the encoded word descends into argument two.
+		 *
+		 * @param offset the non-negative number of preceding word characters
+		 * @return the corresponding one-based position, or {@code root} at zero
+		 */
+		private static String spinePosition(int offset) {
+			return offset == 0 ? "root" : "2.".repeat(offset - 1) + "2";
+		}
 
 		@Override
 		public String getDetails(int indentation) {

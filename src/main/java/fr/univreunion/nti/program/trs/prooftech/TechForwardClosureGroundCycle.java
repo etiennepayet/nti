@@ -23,12 +23,16 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 
 import fr.univreunion.nti.program.AnalysisContext;
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.Proof;
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Position;
 import fr.univreunion.nti.term.Substitution;
@@ -330,6 +334,21 @@ public class TechForwardClosureGroundCycle implements ProofTechnique {
 	/** Proof argument built from a replayed forward-closure ground cycle. */
 	private record ForwardClosureGroundCycleArgument(GroundCycleWitness witness)
 			implements Argument {
+
+		/**
+		 * Exports the certified ground cycle as a repeating block.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the ground-cycle witness
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			return Optional.of(DerivationWitness.rewritingLoop(
+					this.witness.seed().toString(),
+					this.witness.steps().stream().map(step ->
+							WitnessAction.at(step.ruleNumber(), step.position())).toList(),
+					"root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {

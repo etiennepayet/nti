@@ -38,6 +38,7 @@ import fr.univreunion.nti.program.trs.StrategyLoop;
 import fr.univreunion.nti.program.trs.Trs;
 import fr.univreunion.nti.program.trs.UnfoldedRuleTrs;
 import fr.univreunion.nti.program.trs.ruleunfolding.SimpleCycleRegistry;
+import fr.univreunion.nti.program.witness.UnfoldingDerivation;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.Position;
 import fr.univreunion.nti.term.Term;
@@ -246,12 +247,14 @@ public class UnfoldedRuleTrsUnit extends UnfoldedRuleTrs {
 	public UnfoldedRuleTrsUnit deepCopy(int iteration, ParentTrs parent) {
 		CopyWorkspace copies = new CopyWorkspace();
 
-		return new UnfoldedRuleTrsUnit(
+		UnfoldedRuleTrsUnit copy = new UnfoldedRuleTrsUnit(
 				(Function) this.left.deepCopy(copies),
 				this.right.deepCopy(copies),
 				iteration,
 				parent,
 				this.simpleCycle);
+		copy.derivation = this.derivation;
+		return copy;
 	}
 
 	/**
@@ -323,10 +326,13 @@ public class UnfoldedRuleTrsUnit extends UnfoldedRuleTrs {
 			ParentTrs parent = (parameters.isInVerboseMode() ?
 					ParentTrsUnit.of(this, rule, p, false) : null);
 
-			result.add(new UnfoldedRuleTrsUnit(
+			UnfoldedRuleTrsUnit unfolded = new UnfoldedRuleTrsUnit(
 					(Function) left, right, iteration,
 					parent,
-					this.simpleCycle));
+					this.simpleCycle);
+			if (parameters.isWitnessRequested())
+				unfolded.setDerivation(UnfoldingDerivation.forward(this.derivation, rule, p));
+			result.add(unfolded);
 		}
 		return result;
 	}
@@ -364,10 +370,13 @@ public class UnfoldedRuleTrsUnit extends UnfoldedRuleTrs {
 			ParentTrs parent = (parameters.isInVerboseMode() ?
 					ParentTrsUnit.of(this, rule, p, true) : null);
 
-			result.add(new UnfoldedRuleTrsUnit(
+			UnfoldedRuleTrsUnit unfolded = new UnfoldedRuleTrsUnit(
 					(Function) left, right, iteration,
 					parent,
-					this.simpleCycle));
+					this.simpleCycle);
+			if (parameters.isWitnessRequested())
+				unfolded.setDerivation(UnfoldingDerivation.backward(this.derivation, rule, p));
+			result.add(unfolded);
 		}
 		return result;
 	}
@@ -564,6 +573,8 @@ public class UnfoldedRuleTrsUnit extends UnfoldedRuleTrs {
 
 	/**
 	 * Implements the unification part of the forward guided-unfolding operation.
+	 * Specialization preserves the existing derivation: closure under
+	 * substitution requires no additional rewrite action.
 	 *
 	 * @param context the state shared by this forward-unfolding operation
 	 * @param position the prefix currently considered
@@ -581,6 +592,7 @@ public class UnfoldedRuleTrsUnit extends UnfoldedRuleTrs {
 				ParentTrsUnit.of(this, null, position, false) : null;
 		UnfoldedRuleTrs unfoldedRule = new UnfoldedRuleTrsUnit(
 				left, right, context.iteration(), parent, this.simpleCycle);
+		unfoldedRule.setDerivation(this.derivation);
 		return add(context.parameters(), context.trs(), context.simpleCycles(),
 				context.proof(), unfoldedRule, context.result());
 	}
@@ -766,6 +778,8 @@ public class UnfoldedRuleTrsUnit extends UnfoldedRuleTrs {
 
 	/**
 	 * Implements the unification part of the backward guided-unfolding operation.
+	 * Specialization preserves the existing derivation: closure under
+	 * substitution requires no additional rewrite action.
 	 *
 	 * @param context the state shared by this backward-unfolding operation
 	 * @param position the prefix currently considered
@@ -783,6 +797,7 @@ public class UnfoldedRuleTrsUnit extends UnfoldedRuleTrs {
 				ParentTrsUnit.of(this, null, position, true) : null;
 		UnfoldedRuleTrs unfoldedRule = new UnfoldedRuleTrsUnit(
 				left, right, context.iteration(), parent, this.simpleCycle);
+		unfoldedRule.setDerivation(this.derivation);
 		return add(context.parameters(), context.trs(), context.simpleCycles(),
 				context.proof(), unfoldedRule, context.result());
 	}

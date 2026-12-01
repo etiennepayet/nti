@@ -70,7 +70,7 @@ final class PatternRuleLpInProgressCopier {
 
 		return new PatternRuleLpInProgress(
 				rule.getPatternSubstitution().deepCopy(copies),
-				rule.getIteration());
+				rule.getIteration(), rule.history(), rule.resolvedPrefix(), rule.derivation());
 	}
 
 	/**

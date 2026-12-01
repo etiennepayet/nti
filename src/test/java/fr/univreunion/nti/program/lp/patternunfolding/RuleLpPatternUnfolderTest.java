@@ -93,6 +93,22 @@ class RuleLpPatternUnfolderTest {
 				render(unfolded));
 	}
 
+	/** Reusing a fact must not equate variables from its distinct applications. */
+	@Test
+	void freshensEveryApplicationOfTheSamePrefixFact() throws IOException {
+		RuleLp source = lpRule("move(X,Y) :- step(X,T), step(T,Y).");
+		PatternRuleLp fact = patternFact("step(X,s(X)){}{}", 0);
+		String sourceBefore = source.toString();
+		String factBefore = fact.toString();
+		for (int i = 0; i < 2; i++) {
+			Collection<PatternRuleLp> unfolded = RuleLpPatternUnfolder.unfold(source, List.of(fact), 1);
+			assertEquals(List.of("move(_0,s(s(_0))) :- e*"),
+					render(unfolded.stream().filter(PatternRuleLp::isFact).toList()));
+			assertEquals(sourceBefore, source.toString());
+			assertEquals(factBefore, fact.toString());
+		}
+	}
+
 	@Test
 	void onlyEmitsRulesReachingCurrentIteration() throws IOException {
 		RuleLp sourceRule = lpRule("p(X) :- q(X).");

@@ -24,12 +24,35 @@ import fr.univreunion.nti.term.Function;
 /**
  * The result of pattern nontermination analysis.
  *
+ * @param nonTerminatingTerm the ground certificate, or null upon failure
+ * @param alpha the threshold, or -1 upon failure
+ * @param certificate retained special-rule or direct unary linear data, or null
  * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
  */
 
 record PatternNonTerminationAnalysis(
 		Function nonTerminatingTerm,
-		int alpha) {
+		int alpha,
+		PatternNonTerminationCertificate certificate) {
+
+	/**
+	 * Returns coefficients only for a direct special-rule proof.
+	 *
+	 * @return direct coefficients, or null for other analyses
+	 */
+	SpecialRuleCoefficients directCoefficients() {
+		SpecialRuleCertificate special = specialRuleCertificate();
+		return special == null || special.refactoring() != null ? null : special.coefficients();
+	}
+
+	/**
+	 * Selects the special-rule analysis without treating a linear proof as special.
+	 *
+	 * @return the special-rule certificate, or null for another proof kind
+	 */
+	SpecialRuleCertificate specialRuleCertificate() {
+		return this.certificate instanceof SpecialRuleCertificate special ? special : null;
+	}
 
 	/**
 	 * Returns an unsuccessful analysis result.
@@ -37,6 +60,6 @@ record PatternNonTerminationAnalysis(
 	 * @return the unsuccessful result
 	 */
 	static PatternNonTerminationAnalysis failure() {
-		return new PatternNonTerminationAnalysis(null, -1);
+		return new PatternNonTerminationAnalysis(null, -1, null);
 	}
 }

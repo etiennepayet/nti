@@ -73,6 +73,15 @@ public class Lp extends Program implements Iterable<RuleLp> {
 	}
 
 	/**
+	 * Returns the query mode declared by this program.
+	 *
+	 * @return the input query mode
+	 */
+	public Mode getMode() {
+		return this.mode;
+	}
+
+	/**
 	 * Returns the size of this program.
 	 *
 	 * @return the size of this program

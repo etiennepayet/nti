@@ -40,6 +40,9 @@ public final class AnalysisContext {
 	 */
 	private final String pathToCti;
 
+	/** Whether this analysis must retain provenance for witness export. */
+	private final boolean witnessRequested;
+
 	/**
 	 * The number of generated unfolded rules during this analysis.
 	 */
@@ -66,8 +69,29 @@ public final class AnalysisContext {
 	 */
 	public AnalysisContext(Verbosity verbosity,
 						   String pathToCti) {
+		this(verbosity, pathToCti, false);
+	}
+
+	/**
+	 * Builds an analysis context with optional witness provenance.
+	 *
+	 * @param verbosity the verbosity of this analysis
+	 * @param pathToCti the path to cTI
+	 * @param witnessRequested whether to retain provenance for witness export
+	 */
+	public AnalysisContext(Verbosity verbosity, String pathToCti, boolean witnessRequested) {
 		this.verbosity = verbosity;
 		this.pathToCti = pathToCti;
+		this.witnessRequested = witnessRequested;
+	}
+
+	/**
+	 * Indicates whether witness export was requested for this analysis.
+	 *
+	 * @return whether proof procedures should retain witness provenance
+	 */
+	public boolean isWitnessRequested() {
+		return this.witnessRequested;
 	}
 
 	/**

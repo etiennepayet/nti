@@ -65,7 +65,8 @@ final class PatternRuleTrsCopier {
 				nonTerminatingTerm == null
 						? null
 						: (Function) nonTerminatingTerm.deepCopy(copies),
-				patternRule.getAlpha());
+				patternRule.getAlpha(), patternRule.getProvenance(),
+				patternRule.getNonTerminationCertificate().map(certificate -> certificate.deepCopy(copies)).orElse(null));
 	}
 
 	/** Prevents instantiation of this utility class. */

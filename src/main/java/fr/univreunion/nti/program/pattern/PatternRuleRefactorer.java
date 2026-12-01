@@ -68,9 +68,9 @@ final class PatternRuleRefactorer {
 						substitutions.refactoredRight());
 		if (refactoredLeft == null || refactoredRight == null) return null;
 
-		return new RefactoredPatternRule(
-				SimplePatternTerm.tryBuild(leftBase, refactoredLeft),
-				SimplePatternTerm.tryBuild(rightBase, refactoredRight));
+		SimplePatternTerm newLeft = SimplePatternTerm.tryBuild(leftBase, refactoredLeft);
+		SimplePatternTerm newRight = SimplePatternTerm.tryBuild(rightBase, refactoredRight);
+		return newLeft == null || newRight == null ? null : new RefactoredPatternRule(newLeft, newRight);
 	}
 
 	/**

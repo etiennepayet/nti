@@ -68,7 +68,15 @@ final class PatternRuleTrsWeakener {
 		return result;
 	}
 
-	/** Returns whether weakening can be attempted with the provided terms. */
+	/**
+	 * Returns whether weakening can be attempted with the provided terms.
+	 *
+	 * @param left the source left side
+	 * @param right the source right side
+	 * @param subterm the selected source subterm, possibly null
+	 * @param patternTerm the target pattern for weakening, possibly null
+	 * @return true if the selected terms exist and all required patterns are unary
+	 */
 	private static boolean canWeaken(
 			SimplePatternTerm left,
 			SimplePatternTerm right,
@@ -81,7 +89,15 @@ final class PatternRuleTrsWeakener {
 				&& right.getArity() == 1;
 	}
 
-	/** Adds the rule obtained by finite instantiation weakening. */
+	/**
+	 * Adds the rule obtained by finite instantiation weakening.
+	 *
+	 * @param rule the source rule and its provenance
+	 * @param left the source left side
+	 * @param right the source right side
+	 * @param functionIndex the fixed instantiation index
+	 * @param result the destination collection, extended when construction succeeds
+	 */
 	private static void addFunctionWeakening(
 			PatternRuleTrs rule,
 			SimplePatternTerm left,
@@ -94,11 +110,21 @@ final class PatternRuleTrsWeakener {
 		SimplePatternTerm weakenedRight =
 				SimplePatternTerm.of(right.instantiateAt(functionIndex));
 		PatternRuleTrs weakenedRule = PatternRuleTrs.tryBuild(
-				weakenedLeft, weakenedRight, rule.getIteration());
+				weakenedLeft, weakenedRight, rule.getIteration(),
+				PatternRuleTrsProvenance.fixed(rule.getProvenance(), functionIndex));
 		if (weakenedRule != null) result.add(weakenedRule);
 	}
 
-	/** Adds both rules obtained by hat-function weakening. */
+	/**
+	 * Adds both rules obtained by hat-function weakening, retaining the unary
+	 * shift and the two-parameter split as distinct provenance operations.
+	 *
+	 * @param rule the source rule and its provenance
+	 * @param left the unary source left side
+	 * @param right the unary source right side
+	 * @param hatIndex the nonnegative weakening offset
+	 * @param result the destination collection, extended for successful constructions
+	 */
 	private static void addHatWeakenings(
 			PatternRuleTrs rule,
 			SimplePatternTerm left,
@@ -120,19 +146,30 @@ final class PatternRuleTrsWeakener {
 				rule,
 				leftSubstitutions.first(),
 				rightSubstitutions.first(),
+				PatternRuleTrsProvenance.shifted(rule.getProvenance(), hatIndex),
 				result);
 		addWeakenedRule(
 				rule,
 				leftSubstitutions.second(),
 				rightSubstitutions.second(),
+				PatternRuleTrsProvenance.split(rule.getProvenance(), hatIndex),
 				result);
 	}
 
-	/** Builds one weakened rule from the provided substitutions and adds it. */
+	/**
+	 * Builds one weakened rule with its index transformation or unsupported reason.
+	 *
+	 * @param rule the source rule
+	 * @param leftSubstitution the weakened left substitution
+	 * @param rightSubstitution the weakened right substitution
+	 * @param provenance the transformed history
+	 * @param result the destination collection
+	 */
 	private static void addWeakenedRule(
 			PatternRuleTrs rule,
 			Substitution leftSubstitution,
 			Substitution rightSubstitution,
+			PatternRuleTrsProvenance provenance,
 			Collection<PatternRuleTrs> result) {
 
 		SimplePatternSubstitution leftPatternSubstitution =
@@ -147,7 +184,7 @@ final class PatternRuleTrsWeakener {
 		SimplePatternTerm weakenedRight = SimplePatternTerm.tryBuild(
 				rule.getRight().getBaseTerm(), rightPatternSubstitution);
 		PatternRuleTrs weakenedRule = PatternRuleTrs.tryBuild(
-				weakenedLeft, weakenedRight, rule.getIteration());
+				weakenedLeft, weakenedRight, rule.getIteration(), provenance);
 		if (weakenedRule != null) result.add(weakenedRule);
 	}
 

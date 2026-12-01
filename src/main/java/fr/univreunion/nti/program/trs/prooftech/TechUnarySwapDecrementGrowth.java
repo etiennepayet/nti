@@ -21,12 +21,16 @@ package fr.univreunion.nti.program.trs.prooftech;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import fr.univreunion.nti.program.AnalysisContext;
 import fr.univreunion.nti.program.Argument;
 import fr.univreunion.nti.program.Proof;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Position;
@@ -75,7 +79,13 @@ public class TechUnarySwapDecrementGrowth implements ProofTechnique {
 		return proof;
 	}
 
-	/** Finds the first complete schema in input-rule order. */
+	/**
+	 * Finds the first complete schema in input-rule order.
+	 *
+	 * @param trs the TRS to inspect
+	 * @return the first matched schema, or {@code null} if none is found or
+	 *         the rule-count bound is exceeded
+	 */
 	private static SwapDecrementSchema findSchema(Trs trs) {
 		List<NumberedRule> rules = new ArrayList<>();
 		int ruleNumber = 1;
@@ -86,30 +96,46 @@ public class TechUnarySwapDecrementGrowth implements ProofTechnique {
 		}
 
 		for (NumberedRule growthRule : rules) {
-			GrowthRuleShape growth = growthRuleShape(growthRule);
-			if (growth != null) {
-				NumberedRule swapTransferRule =
-						findSwapTransferRule(rules, growth);
-				if (swapTransferRule != null) {
-					for (NumberedRule swapExitRule : rules) {
-						SwapExitShape swapExit =
-								swapExitShape(swapExitRule, growth);
-						if (swapExit == null)
-							continue;
-						NumberedRule decrementRule =
-								findDecrementRule(rules, growth, swapExit);
-						NumberedRule decrementZeroRule =
-								findDecrementZeroRule(rules, growth, swapExit);
-						if (decrementRule != null && decrementZeroRule != null)
-							return new SwapDecrementSchema(
-									growthRule, swapTransferRule, swapExitRule,
-									decrementRule, decrementZeroRule,
-									growth.state(), growth.truth(), growth.swap(),
-									growth.successor(), swapExit.decrement(),
-									growth.zero());
-					}
-				}
-			}
+			SwapDecrementSchema schema = findSchema(growthRule, rules);
+			if (schema != null)
+				return schema;
+		}
+		return null;
+	}
+
+	/**
+	 * Completes one candidate growth rule with the first matching swap and
+	 * decrement rules, preserving input-rule order.
+	 *
+	 * @param growthRule the candidate growth rule
+	 * @param rules the numbered input rules to search
+	 * @return the first complete schema for this candidate, or {@code null}
+	 *         if the candidate has no matching schema
+	 */
+	private static SwapDecrementSchema findSchema(
+			NumberedRule growthRule, List<NumberedRule> rules) {
+		GrowthRuleShape growth = growthRuleShape(growthRule);
+		if (growth == null)
+			return null;
+		NumberedRule swapTransferRule = findSwapTransferRule(rules, growth);
+		if (swapTransferRule == null)
+			return null;
+
+		for (NumberedRule swapExitRule : rules) {
+			SwapExitShape swapExit = swapExitShape(swapExitRule, growth);
+			if (swapExit == null)
+				continue;
+			NumberedRule decrementRule =
+					findDecrementRule(rules, growth, swapExit);
+			NumberedRule decrementZeroRule =
+					findDecrementZeroRule(rules, growth, swapExit);
+			if (decrementRule != null && decrementZeroRule != null)
+				return new SwapDecrementSchema(
+						growthRule, swapTransferRule, swapExitRule,
+						decrementRule, decrementZeroRule,
+						growth.state(), growth.truth(), growth.swap(),
+						growth.successor(), swapExit.decrement(),
+						growth.zero());
 		}
 		return null;
 	}
@@ -119,7 +145,7 @@ public class TechUnarySwapDecrementGrowth implements ProofTechnique {
 		RuleTrs rule = numberedRule.rule();
 		Function left = rule.getLeft();
 		FunctionSymbol state = left.getRootSymbol();
-		if (state.getArity() != 2 || !isConstant(left.get(0)) ||
+		if (state.getArity() != 2 || isNotConstant(left.get(0)) ||
 				!(left.get(1) instanceof Variable x))
 			return null;
 		Term truth = left.get(0);
@@ -128,7 +154,7 @@ public class TechUnarySwapDecrementGrowth implements ProofTechnique {
 		if (lacksRoot(right, state) || right.get(0).isVariable() ||
 				right.get(0).getRootSymbol().getArity() != 2 ||
 				!right.get(0).get(0).deepEquals(x) ||
-				!isConstant(right.get(0).get(1)) || right.get(1).isVariable() ||
+				isNotConstant(right.get(0).get(1)) || right.get(1).isVariable() ||
 				right.get(1).getRootSymbol().getArity() != 1 ||
 				!right.get(1).get(0).deepEquals(x))
 			return null;
@@ -268,9 +294,14 @@ public class TechUnarySwapDecrementGrowth implements ProofTechnique {
 		return term.isVariable() || term.getRootSymbol() != root;
 	}
 
-	/** Returns whether the term is a constant. */
-	private static boolean isConstant(Term term) {
-		return !term.isVariable() && term.getRootSymbol().getArity() == 0;
+	/**
+	 * Returns whether the term is a variable or a nonconstant function term.
+	 *
+	 * @param term the term to inspect
+	 * @return {@code true} if the term is not a constant
+	 */
+	private static boolean isNotConstant(Term term) {
+		return term.isVariable() || term.getRootSymbol().getArity() != 0;
 	}
 
 	/** Builds one unary successor term. */
@@ -336,6 +367,29 @@ public class TechUnarySwapDecrementGrowth implements ProofTechnique {
 	/** Proof argument for a certified unary swap/decrement schema. */
 	private record UnarySwapDecrementArgument(
 			SwapDecrementWitness witness) implements Argument {
+
+		/**
+		 * Exports the five phases of the matched schema.
+		 * For a counter of value n >= 1, the block counts are
+		 * 1, n, 1, n, 1, yielding a counter of value n+1.
+		 * The starting counter is 1, so induction gives an infinite derivation.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the schema-based rewriting witness
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			SwapDecrementSchema schema = this.witness.schema();
+			return Optional.of(new DerivationWitness(
+					DerivationWitness.Strategy.REWRITING,
+					this.witness.start().toString(), List.of(), List.of(
+							List.of(new WitnessAction(schema.growthRule().number(), "root")),
+							List.of(new WitnessAction(schema.swapTransferRule().number(), "1")),
+							List.of(new WitnessAction(schema.swapExitRule().number(), "1")),
+							List.of(new WitnessAction(schema.decrementRule().number(), "1")),
+							List.of(new WitnessAction(schema.decrementZeroRule().number(), "1"))),
+					"root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {

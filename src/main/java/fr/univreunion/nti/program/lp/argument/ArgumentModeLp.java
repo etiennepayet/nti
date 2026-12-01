@@ -19,8 +19,17 @@
 
 package fr.univreunion.nti.program.lp.argument;
 
+import java.util.Optional;
+
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
+import fr.univreunion.nti.program.lp.Lp;
+import fr.univreunion.nti.program.lp.binaryunfolding.LoopingPair;
+import fr.univreunion.nti.program.witness.DerivationWitness;
 import fr.univreunion.nti.program.lp.Mode;
+import fr.univreunion.nti.program.lp.patternunfolding.PatternRuleLp;
+import fr.univreunion.nti.program.lp.binaryunfolding.RecurrentPairLp;
+import fr.univreunion.nti.program.lp.patternunfolding.PatternRuleLpWitness;
 import fr.univreunion.nti.program.lp.NonTerminationWitness;
 import fr.univreunion.nti.term.Function;
 
@@ -64,6 +73,23 @@ public class ArgumentModeLp implements Argument {
 		this.mode = mode;
 		this.query = query;
 		this.witness = witness;
+	}
+
+	/**
+	 * Exports supported looping pairs, recurrent pairs and finite LP pattern proofs.
+	 *
+	 * @param original the original program used to check clause identities and mode
+	 * @return the checked witness, or empty for an unsupported proof
+	 */
+	@Override
+	public Optional<DerivationWitness> getWitness(Program original) {
+		if (!(original instanceof Lp lp)) return Optional.empty();
+		return switch (this.witness) {
+			case LoopingPair pair -> pair.getWitness(lp, this.mode, this.query);
+			case RecurrentPairLp pair -> pair.getWitness(lp, this.mode, this.query);
+			case PatternRuleLp pattern -> PatternRuleLpWitness.extract(pattern, lp, this.mode, this.query);
+			case null, default -> Optional.empty();
+		};
 	}
 
 	/**

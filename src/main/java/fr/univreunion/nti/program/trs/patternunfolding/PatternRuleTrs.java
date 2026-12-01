@@ -21,8 +21,10 @@ package fr.univreunion.nti.program.trs.patternunfolding;
 
 import java.util.Collection;
 import java.util.Map;
+import java.util.Objects;
 
 import fr.univreunion.nti.program.pattern.PatternRule;
+import fr.univreunion.nti.program.pattern.PatternNonTerminationCertificate;
 import fr.univreunion.nti.program.Proof;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.Position;
@@ -47,6 +49,9 @@ import fr.univreunion.nti.term.pattern.simple.SimplePatternTerm;
 
 public class PatternRuleTrs extends PatternRule {
 
+	/** Original-rule history, independent of pattern variables and their copies. */
+	private final PatternRuleTrsProvenance provenance;
+
 	/**
 	 * Builds a pattern rule which has the provided
 	 * left-hand side and right-hand side.
@@ -63,7 +68,21 @@ public class PatternRuleTrs extends PatternRule {
 			SimplePatternTerm left, SimplePatternTerm right,
 			int iteration) {
 
+		this(left, right, iteration, PatternRuleTrsProvenance.unavailable("No recorded pattern origin"));
+	}
+
+	/**
+	 * Builds a pattern with its original-rule history.
+	 *
+	 * @param left the left pattern
+	 * @param right the right pattern
+	 * @param iteration the unfolding iteration
+	 * @param provenance the construction history
+	 */
+	private PatternRuleTrs(SimplePatternTerm left, SimplePatternTerm right,
+			int iteration, PatternRuleTrsProvenance provenance) {
 		super(left, right, iteration);
+		this.provenance = Objects.requireNonNull(provenance);
 	}
 
 	/**
@@ -83,7 +102,65 @@ public class PatternRuleTrs extends PatternRule {
 	PatternRuleTrs(SimplePatternTerm left, SimplePatternTerm right,
 			int iteration, Function nonTerminatingTerm, int alpha) {
 
-		super(left, right, iteration, nonTerminatingTerm, alpha);
+		this(left, right, iteration, nonTerminatingTerm, alpha,
+				PatternRuleTrsProvenance.unavailable("No recorded pattern origin"));
+	}
+
+	/**
+	 * Copies precomputed analysis and shares the immutable history.
+	 *
+	 * @param left the copied left pattern
+	 * @param right the copied right pattern
+	 * @param iteration the unfolding iteration
+	 * @param nonTerminatingTerm the copied certificate term
+	 * @param alpha the analysis threshold
+	 * @param provenance the original-rule history
+	 */
+	PatternRuleTrs(SimplePatternTerm left, SimplePatternTerm right, int iteration,
+			Function nonTerminatingTerm, int alpha, PatternRuleTrsProvenance provenance) {
+		this(left, right, iteration, nonTerminatingTerm, alpha, provenance, null);
+	}
+
+	/**
+	 * Copies the analysis and immutable construction history.
+	 *
+	 * @param left the copied left pattern
+	 * @param right the copied right pattern
+	 * @param iteration the unfolding iteration
+	 * @param nonTerminatingTerm the copied ground certificate
+	 * @param alpha the nontermination threshold
+	 * @param provenance the original-rule history
+	 * @param certificate copied nontermination data, or null
+	 */
+	PatternRuleTrs(SimplePatternTerm left, SimplePatternTerm right, int iteration,
+			Function nonTerminatingTerm, int alpha, PatternRuleTrsProvenance provenance,
+			PatternNonTerminationCertificate certificate) {
+		super(left, right, iteration, nonTerminatingTerm, alpha, certificate);
+		this.provenance = Objects.requireNonNull(provenance);
+	}
+
+	/**
+	 * Returns the construction history, including explicit unsupported origins.
+	 *
+	 * @return the original-rule provenance
+	 */
+	public PatternRuleTrsProvenance getProvenance() {
+		return this.provenance;
+	}
+
+	/**
+	 * Builds a pattern rule while retaining its construction history.
+	 *
+	 * @param left the left pattern
+	 * @param right the right pattern
+	 * @param iteration the unfolding iteration
+	 * @param provenance the original-rule history
+	 * @return the rule, or null if a side is missing or the iteration is negative
+	 */
+	public static PatternRuleTrs tryBuild(SimplePatternTerm left, SimplePatternTerm right,
+			int iteration, PatternRuleTrsProvenance provenance) {
+		return left != null && right != null && iteration >= 0 ?
+				new PatternRuleTrs(left, right, iteration, provenance) : null;
 	}
 
 	/**

@@ -48,11 +48,12 @@ final class PatternNonTerminationAnalyzer {
 
 		if (right == null) return PatternNonTerminationAnalysis.failure();
 
-		int alpha = computeAlphaWithRefactoring(left, right);
+		Threshold threshold = computeAlphaWithRefactoring(left, right);
+		int alpha = threshold.alpha();
 		if (alpha < 0) return PatternNonTerminationAnalysis.failure();
 
 		return new PatternNonTerminationAnalysis(
-				buildGroundWitness(left, alpha), alpha);
+				buildGroundWitness(left, alpha), alpha, threshold.certificate());
 	}
 
 	/**
@@ -77,19 +78,21 @@ final class PatternNonTerminationAnalyzer {
 	 *
 	 * @param left the original left-hand side
 	 * @param right the original right-hand side
-	 * @return the threshold, or a negative value upon failure
+	 * @return the threshold and retained certificate, with a negative threshold upon failure
 	 */
-	private static int computeAlphaWithRefactoring(
+	private static Threshold computeAlphaWithRefactoring(
 			SimplePatternTerm left, SimplePatternTerm right) {
 
-		int alpha = computeAlpha(left, right);
-		if (0 <= alpha) return alpha;
+		Threshold direct = computeAlpha(left, right);
+		if (0 <= direct.alpha()) return direct;
 
 		RefactoredPatternRule refactored =
 				PatternRuleRefactorer.tryRefactor(left, right);
-		return refactored == null
-				? -1
-				: computeAlpha(refactored.left(), refactored.right());
+		if (refactored == null) return new Threshold(-1, null);
+		Threshold transformed = computeAlpha(refactored.left(), refactored.right());
+		SpecialRuleCertificate certificate = transformed.certificate() instanceof SpecialRuleCertificate special ?
+				new SpecialRuleCertificate(special.coefficients(), refactored) : null;
+		return new Threshold(transformed.alpha(), certificate);
 	}
 
 	/**
@@ -97,9 +100,9 @@ final class PatternNonTerminationAnalyzer {
 	 *
 	 * @param left the left-hand side
 	 * @param right the right-hand side
-	 * @return the threshold, or a negative value upon failure
+	 * @return the threshold and retained certificate, with a negative threshold upon failure
 	 */
-	private static int computeAlpha(
+	private static Threshold computeAlpha(
 			SimplePatternTerm left, SimplePatternTerm right) {
 
 		Term leftBase = left.getBaseTerm();
@@ -110,9 +113,9 @@ final class PatternNonTerminationAnalyzer {
 				right.getPatternSubstitution().getHatFunctionSubstitution();
 
 		Substitution renaming = new Substitution();
-		if (!leftBase.isVariantOf(rightBase, renaming)) return -1;
+		if (!leftBase.isVariantOf(rightBase, renaming)) return new Threshold(-1, null);
 		if (!leftHatFunctionSubstitution.getDomain()
-				.containsAll(leftBase.getVariables())) return -1;
+				.containsAll(leftBase.getVariables())) return new Threshold(-1, null);
 
 		Substitution renamedLeftHatFunctionSubstitution =
 				leftHatFunctionSubstitution.renameWith(renaming);
@@ -126,9 +129,9 @@ final class PatternNonTerminationAnalyzer {
 	 *
 	 * @param renamedLeft the renamed left substitution
 	 * @param right the right substitution
-	 * @return the threshold, or a negative value upon failure
+	 * @return the threshold and retained certificate, with a negative threshold upon failure
 	 */
-	private static int computeAlphaFromSubstitutions(
+	private static Threshold computeAlphaFromSubstitutions(
 			Substitution renamedLeft,
 			Substitution right) {
 
@@ -136,13 +139,23 @@ final class PatternNonTerminationAnalyzer {
 				SpecialRuleCoefficientExtractor.extract(
 						renamedLeft,
 						right);
-		if (coefficients != null) return coefficients.computeAlpha();
+		if (coefficients != null) return new Threshold(coefficients.computeAlpha(), new SpecialRuleCertificate(coefficients, null));
 
 		LinearSystem linearSystem = PatternLinearSystemBuilder.tryBuild(
 				renamedLeft,
 				right);
-		return linearSystem != null && linearSystem.solve() ? 0 : -1;
+		if (linearSystem == null || !linearSystem.solve()) return new Threshold(-1, null);
+		return new Threshold(0, linearSystem.findUnaryCertificate());
 	}
+
+	/**
+	 * A threshold with special-rule data or a direct unary affine certificate.
+	 *
+	 * @param alpha the threshold, or -1 upon failure
+	 * @param certificate the retained data, or null for failure or an unsupported proof
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
+	private record Threshold(int alpha, PatternNonTerminationCertificate certificate) {}
 
 	/** Prevents instantiation of this utility class. */
 	private PatternNonTerminationAnalyzer() {

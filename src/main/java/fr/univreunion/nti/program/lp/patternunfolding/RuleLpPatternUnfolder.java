@@ -126,7 +126,7 @@ public final class RuleLpPatternUnfolder {
 		// below before adding something to result.
 
 		LinkedList<PatternRuleLpInProgress> rulesInProgress = new LinkedList<>();
-		rulesInProgress.add(new PatternRuleLpInProgress(0));
+		rulesInProgress.add(PatternRuleLpInProgress.fromOriginal(sourceRule));
 
 		int lastIndex = sourceRule.getBodyLength() - 1;
 		for (int bodyIndex = 0; bodyIndex <= lastIndex; bodyIndex++) {
@@ -221,7 +221,7 @@ public final class RuleLpPatternUnfolder {
 		// resulting rule belongs to the current iteration.
 		if (rule.getIteration() == iteration - 1)
 			result.add(unfoldWithIdentity(
-					sourceRule, bodyIndex, patternSubstitution, iteration));
+					sourceRule, bodyIndex, rule, iteration));
 
 		if (unfoldingRules.isEmpty()) return;
 
@@ -236,10 +236,12 @@ public final class RuleLpPatternUnfolder {
 			if (currentThread.isInterrupted()) break;
 			if (currentBodyAtom.getRootSymbol() ==
 					unfoldingRuleCandidate.getLeft().getRootSymbol())
+				// Each application needs fresh variables, even when two prefix
+				// atoms use the same fact. Copies retain immutable provenance.
 				result.addAll(unfoldAtIndex(
 						sourceRule,
 						bodyIndex,
-						unfoldingRuleCandidate,
+						unfoldingRuleCandidate.deepCopy(),
 						rule,
 						currentBodyAtom,
 						nextRulesInProgress,
@@ -252,15 +254,14 @@ public final class RuleLpPatternUnfolder {
 	 *
 	 * @param sourceRule the rule whose body atom is unfolded
 	 * @param bodyIndex the selected body atom index
-	 * @param patternSubstitution the pattern substitution computed
-	 * so far during the unfolding
+	 * @param rule the current substitution and resolved prefix history
 	 * @param iteration the current iteration of the unfolding operator
 	 * @return the rule produced by identity unfolding
 	 */
 	private static PatternRuleLp unfoldWithIdentity(
 			RuleLp sourceRule,
 			int bodyIndex,
-			PatternSubstitution patternSubstitution,
+			PatternRuleLpInProgress rule,
 			int iteration) {
 
 		HashMap<Term,Term> copies = new HashMap<>();
@@ -269,12 +270,14 @@ public final class RuleLpPatternUnfolder {
 		Function unfoldedBodyAtom =
 				(Function) sourceRule.getBody(bodyIndex).deepCopy(copies);
 		PatternSubstitution copiedPatternSubstitution =
-				patternSubstitution.deepCopy(copies);
+				rule.getPatternSubstitution().deepCopy(copies);
 
-		return PatternRuleLp.tryBuild(
+		PatternRuleLp result = PatternRuleLp.tryBuild(
 				unfoldedHead, copiedPatternSubstitution,
 				unfoldedBodyAtom, copiedPatternSubstitution,
 				iteration);
+		return result == null ? null : result.withHistory(rule.project(bodyIndex, sourceRule.getBodyLength()))
+				.withDerivation(PatternRuleLpDerivation.project(rule.derivation(), bodyIndex));
 	}
 
 	/**
@@ -316,7 +319,7 @@ public final class RuleLpPatternUnfolder {
 				bodyIndex,
 				iteration,
 				latestSourceIteration,
-				latestSourceIteration == iteration - 1);
+				latestSourceIteration == iteration - 1, rule);
 
 		PatternSubstitution rulePatternSubstitution =
 				rule.getPatternSubstitution();
@@ -327,6 +330,7 @@ public final class RuleLpPatternUnfolder {
 		Collection<? extends PatternSubstitution> unifiers =
 				currentBodyAtom.unifyWith(unfoldingRule);
 
+		int choice = 0;
 		for (PatternSubstitution unifier : unifiers) {
 			if (currentThread.isInterrupted()) break;
 
@@ -336,7 +340,7 @@ public final class RuleLpPatternUnfolder {
 					unfoldingStep,
 					unfoldingRule,
 					composedUnifier,
-					rulesInProgress));
+					rulesInProgress, choice++));
 		}
 
 		return result;
@@ -351,36 +355,32 @@ public final class RuleLpPatternUnfolder {
 	 * @param composedUnifier the current rule substitution composed with one MGU
 	 * @param rulesInProgress the collection receiving fact unfoldings that must
 	 * continue at the next body index
+	 * @param choice the zero-based position in the ordered unifier collection
 	 * @return the completed pattern rules produced by this unifier
 	 */
 	private static Collection<PatternRuleLp> unfoldWithUnifier(
 			UnfoldingStep unfoldingStep,
 			PatternRuleLp unfoldingRule,
 			PatternSubstitution composedUnifier,
-			LinkedList<PatternRuleLpInProgress> rulesInProgress) {
+			LinkedList<PatternRuleLpInProgress> rulesInProgress, int choice) {
 		LinkedList<PatternRuleLp> result = new LinkedList<>();
 
 		if (unfoldingRule.isFact()) {
 			if (!unfoldingStep.isLastBodyAtom()) {
 				// The current atom is not the last one: unfolding with a
 				// fact produces a rule that still has to be processed.
-				rulesInProgress.addLast(new PatternRuleLpInProgress(
-						composedUnifier,
-						unfoldingStep.latestSourceIteration()));
+				rulesInProgress.addLast(unfoldingStep.progress().afterFact(
+						composedUnifier, unfoldingRule, unfoldingStep.bodyIndex(),
+						unfoldingStep.latestSourceIteration(), choice));
 			}
 			else if (unfoldingStep.reachesCurrentIteration()) {
 				result.add(unfoldLastAtomWithFact(
-						unfoldingStep.sourceRule(),
-						composedUnifier,
-						unfoldingStep.iteration()));
+						unfoldingStep, unfoldingRule, composedUnifier, choice));
 			}
 		}
 		else if (unfoldingStep.reachesCurrentIteration()) {
 			result.addAll(unfoldWithNonFactRule(
-					unfoldingStep.sourceRule(),
-					unfoldingRule,
-					composedUnifier,
-					unfoldingStep.iteration()));
+					unfoldingStep, unfoldingRule, composedUnifier, choice));
 		}
 
 		return result;
@@ -389,38 +389,43 @@ public final class RuleLpPatternUnfolder {
 	/**
 	 * Unfolds the last body atom of the source rule with a fact.
 	 *
-	 * @param sourceRule the rule whose last body atom is unfolded
+	 * @param step the source clause, resolved prefix, selected position and iteration
+	 * @param fact the fact resolving the last atom
 	 * @param composedUnifier the unifier computed for this unfolding step
-	 * @param iteration the current iteration of the unfolding operator
-	 * @return the resulting pattern fact
+	 * @param choice the zero-based position in the ordered unifier collection
+	 * @return the resulting pattern fact, retaining its complete finite history
+	 * when available
 	 */
 	private static PatternRuleLp unfoldLastAtomWithFact(
-			RuleLp sourceRule,
-			PatternSubstitution composedUnifier,
-			int iteration) {
+			UnfoldingStep step,
+			PatternRuleLp fact,
+			PatternSubstitution composedUnifier, int choice) {
 
 		HashMap<Term,Term> copies = new HashMap<>();
 
-		return PatternRuleLp.tryBuildFact(
-				(Function) sourceRule.getHead().deepCopy(copies),
+		PatternRuleLp result = PatternRuleLp.tryBuildFact(
+				(Function) step.sourceRule().getHead().deepCopy(copies),
 				composedUnifier.deepCopy(copies),
-				iteration);
+				step.iteration());
+		PatternRuleLpInProgress completed = step.progress().afterFact(
+				composedUnifier, fact, step.bodyIndex(), step.latestSourceIteration(), choice);
+		return result == null ? null : result.withHistory(completed.history())
+				.withDerivation(PatternRuleLpDerivation.finish(completed.derivation()));
 	}
 
 	/**
 	 * Unfolds the current body atom with a non-fact pattern rule.
 	 *
-	 * @param sourceRule the rule whose body atom is unfolded
+	 * @param step the source clause, resolved prefix, selected position and iteration
 	 * @param unfoldingRule the non-fact pattern rule used for unfolding
 	 * @param composedUnifier the unifier computed for this unfolding step
-	 * @param iteration the current iteration of the unfolding operator
+	 * @param choice the zero-based position in the ordered unifier collection
 	 * @return the resulting unfolded rules
 	 */
 	private static Collection<PatternRuleLp> unfoldWithNonFactRule(
-			RuleLp sourceRule,
+			UnfoldingStep step,
 			PatternRuleLp unfoldingRule,
-			PatternSubstitution composedUnifier,
-			int iteration) {
+			PatternSubstitution composedUnifier, int choice) {
 
 		LinkedList<PatternRuleLp> result = new LinkedList<>();
 		PatternTerm right = unfoldingRule.getRight();
@@ -429,12 +434,17 @@ public final class RuleLpPatternUnfolder {
 
 		if (rightPatternSubstitution != null) {
 			HashMap<Term, Term> copies = new HashMap<>();
-			result.add(PatternRuleLp.tryBuild(
-					(Function) sourceRule.getHead().deepCopy(copies),
+			PatternRuleLp unfolded = PatternRuleLp.tryBuild(
+					(Function) step.sourceRule().getHead().deepCopy(copies),
 					composedUnifier.deepCopy(copies),
 					(Function) right.getBaseTerm().deepCopy(copies),
 					rightPatternSubstitution.deepCopy(copies),
-					iteration));
+					step.iteration());
+			result.add(unfolded == null ? null : unfolded.withHistory(
+					PatternRuleLpHistory.compose(
+							step.progress().project(step.bodyIndex(), step.sourceRule().getBodyLength()),
+							unfoldingRule.history())).withDerivation(PatternRuleLpDerivation.continueWith(
+							step.progress().derivation(), unfoldingRule.derivation(), step.bodyIndex(), choice)));
 		}
 
 		return result;
@@ -465,7 +475,8 @@ public final class RuleLpPatternUnfolder {
 			int bodyIndex,
 			int iteration,
 			int latestSourceIteration,
-			boolean reachesCurrentIteration) {
+			boolean reachesCurrentIteration,
+			PatternRuleLpInProgress progress) {
 
 		private boolean isLastBodyAtom() {
 			return bodyIndex == sourceRule.getBodyLength() - 1;

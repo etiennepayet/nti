@@ -28,16 +28,20 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import fr.univreunion.nti.program.AnalysisContext;
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.Proof;
 import fr.univreunion.nti.program.trs.Parameters;
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
 import fr.univreunion.nti.program.trs.UnfoldedRuleTrs;
 import fr.univreunion.nti.program.trs.ruleunfolding.unit.UnfoldedRuleTrsUnit;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Position;
@@ -456,6 +460,21 @@ public class TechSynchronizedArgumentLoop implements ProofTechnique {
 	/** Proof argument built from a replayed synchronized argument loop. */
 	private record SynchronizedArgumentLoopArgument(LoopWitness witness)
 			implements Argument {
+
+		/**
+		 * Exports the certified instantiation loop as a repeating block.
+		 *
+		 * @param originalProgram the original program underlying this proof
+		 * @return the synchronized argument-loop witness
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			return Optional.of(DerivationWitness.rewritingLoop(
+					this.witness.seed().toString(),
+					this.witness.steps().stream().map(step ->
+							WitnessAction.at(step.ruleNumber(), step.position())).toList(),
+					"root"));
+		}
 
 		@Override
 		public String getDetails(int indentation) {

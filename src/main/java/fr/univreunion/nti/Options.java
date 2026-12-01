@@ -77,6 +77,9 @@ public class Options {
 	 */
 	private final int nbIte;
 
+	/** Optional destination of a JSON nontermination witness. */
+	private final String witnessJsonPath;
+
 
 	/**
 	 * Builds a set of options from the specified command-line arguments.
@@ -96,14 +99,25 @@ public class Options {
 	 * @param verbosity the verbosity of the execution
 	 * @param pathToCti the path to cTI
 	 * @param nbIte the number of iterations of the pattern unfolding operator
+	 * @param witnessJsonPath the witness destination, or {@code null}
 	 */
 	Options(String fileName, NtiAction action, Verbosity verbosity,
-			String pathToCti, int nbIte) {
+			String pathToCti, int nbIte, String witnessJsonPath) {
 		this.fileName = fileName;
 		this.action = action;
 		this.verbosity = verbosity;
 		this.pathToCti = pathToCti;
 		this.nbIte = nbIte;
+		this.witnessJsonPath = witnessJsonPath;
+	}
+
+	/**
+	 * Returns the requested JSON witness destination.
+	 *
+	 * @return the destination path, or {@code null} if no export was requested
+	 */
+	public String getWitnessJsonPath() {
+		return this.witnessJsonPath;
 	}
 
 	/**

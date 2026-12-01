@@ -21,10 +21,14 @@ package fr.univreunion.nti.program.trs.argument;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Optional;
 
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.trs.ParentTrs;
+import fr.univreunion.nti.program.trs.Trs;
 import fr.univreunion.nti.program.trs.UnfoldedRuleTrs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
 import fr.univreunion.nti.term.Position;
 import fr.univreunion.nti.term.Substitution;
 import fr.univreunion.nti.term.Term;
@@ -114,6 +118,21 @@ public class ArgumentLoopByUnfolding implements Argument {
 		this.looping = looping;
 		this.theta1 = theta1;
 		this.theta2 = theta2;
+	}
+
+	/**
+	 * Reconstructs and symbolically checks a loop over the original input rules.
+	 * Missing provenance, including unsupported elimination operations, leaves
+	 * the proof valid but its JSON witness unavailable.
+	 *
+	 * @param originalProgram the original program providing input-rule numbers
+	 * @return the reconstructed witness, or an empty optional if unsupported
+	 */
+	@Override
+	public Optional<DerivationWitness> getWitness(Program originalProgram) {
+		if (!(originalProgram instanceof Trs trs) || this.unfoldedRule.getDerivation() == null)
+			return Optional.empty();
+		return this.unfoldedRule.getDerivation().witness(trs, this.looping, this.p);
 	}
 
 	/**

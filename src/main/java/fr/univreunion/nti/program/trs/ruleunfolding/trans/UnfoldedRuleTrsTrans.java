@@ -38,6 +38,7 @@ import fr.univreunion.nti.program.trs.UnfoldedRuleTrs;
 import fr.univreunion.nti.program.trs.ruleunfolding.SimpleCycleRegistry;
 import fr.univreunion.nti.program.trs.ruleunfolding.comp.UnfoldedRuleTrsComp;
 import fr.univreunion.nti.program.trs.ruleunfolding.unit.UnfoldedRuleTrsUnit;
+import fr.univreunion.nti.program.witness.UnfoldingDerivation;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.Position;
 import fr.univreunion.nti.term.Term;
@@ -83,9 +84,29 @@ public class UnfoldedRuleTrsTrans extends UnfoldedRuleTrs {
 	public static synchronized Collection<UnfoldedRuleTrs> getUnfoldedInstances(
 			Function left, Term right, int iteration, ParentTrs parent,
 			Collection<RuleTrs> scc, Collection<RuleTrs> simpleCycle) {
+		return getUnfoldedInstances(left, right, iteration, parent, scc, simpleCycle, null);
+	}
+
+	/**
+	 * Builds a transitory triple with an optional original-rule derivation.
+	 *
+	 * @param left the left-hand side
+	 * @param right the right-hand side
+	 * @param iteration the unfolding iteration
+	 * @param parent the parent used for textual proof details
+	 * @param scc the remaining SCC rules
+	 * @param simpleCycle the rules already used in the cycle
+	 * @param derivation the retained derivation, or {@code null} if unavailable
+	 * @return the collection containing the transitory triple
+	 */
+	public static synchronized Collection<UnfoldedRuleTrs> getUnfoldedInstances(
+			Function left, Term right, int iteration, ParentTrs parent,
+			Collection<RuleTrs> scc, Collection<RuleTrs> simpleCycle,
+			UnfoldingDerivation derivation) {
 
 		UnfoldedRuleTrsTrans rule = new UnfoldedRuleTrsTrans(
 				left, right, iteration, parent, scc, simpleCycle);
+		rule.setDerivation(derivation);
 
 		Collection<UnfoldedRuleTrs> result = new LinkedList<>();
 		result.add(rule);
@@ -142,13 +163,15 @@ public class UnfoldedRuleTrsTrans extends UnfoldedRuleTrs {
 	public UnfoldedRuleTrsTrans deepCopy(int iteration, ParentTrs parent) {
 		HashMap<Term, Term> copies = new HashMap<>();
 
-		return new UnfoldedRuleTrsTrans(
+		UnfoldedRuleTrsTrans copy = new UnfoldedRuleTrsTrans(
 				(Function) this.left.deepCopy(copies),
 				this.right.deepCopy(copies),
 				iteration,
 				parent,
 				this.scc,
 				this.simpleCycle);
+		copy.derivation = this.derivation;
+		return copy;
 	}
 
 	/**
@@ -269,9 +292,9 @@ public class UnfoldedRuleTrsTrans extends UnfoldedRuleTrs {
 		// First, we build a composed triple with [this, rule].
 		Collection<UnfoldedRuleTrs> unfoldedRules =
 				UnfoldedRuleTrsComp.getInstances(
-						(Function) this.left.deepCopy(copies),
-						this.right.deepCopy(copies), context.iteration(), parent,
-						rule.deepCopy(), this.scc, this.simpleCycle);
+						new RuleTrs((Function) this.left.deepCopy(copies),
+								this.right.deepCopy(copies)), context.iteration(), parent,
+						rule.deepCopy(), this.scc, this.simpleCycle, this.derivation);
 		if (addAll(context, unfoldedRules))
 			return true;
 
@@ -279,9 +302,10 @@ public class UnfoldedRuleTrsTrans extends UnfoldedRuleTrs {
 		if (context.parameters().getStrategy() == StrategyLoop.ALL) {
 			copies.clear();
 			unfoldedRules = UnfoldedRuleTrsComp.getInstances(
-					(Function) rule.getLeft().deepCopy(copies),
-					rule.getRight().deepCopy(copies), context.iteration(), parent,
-					this.deepCopy(), this.scc, this.simpleCycle);
+					new RuleTrs((Function) rule.getLeft().deepCopy(copies),
+							rule.getRight().deepCopy(copies)), context.iteration(), parent,
+					this.deepCopy(), this.scc, this.simpleCycle,
+					context.parameters().isWitnessRequested() ? UnfoldingDerivation.of(rule) : null);
 			return addAll(context, unfoldedRules);
 		}
 
@@ -321,6 +345,7 @@ public class UnfoldedRuleTrsTrans extends UnfoldedRuleTrs {
 				(Function) this.left.deepCopy(copies),
 				this.right.deepCopy(copies), context.iteration(), parent,
 				this.simpleCycle);
+		unfoldedRule.setDerivation(this.derivation);
 
 		int previousSize = context.result().size();
 		if (add(context.parameters(), context.trs(), context.simpleCycles(),

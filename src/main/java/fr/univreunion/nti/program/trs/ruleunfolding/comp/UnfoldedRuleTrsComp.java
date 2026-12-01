@@ -40,6 +40,7 @@ import fr.univreunion.nti.program.trs.UnfoldedRuleTrs;
 import fr.univreunion.nti.program.trs.ruleunfolding.SimpleCycleRegistry;
 import fr.univreunion.nti.program.trs.argument.ArgumentRecurrentPairTrs;
 import fr.univreunion.nti.program.trs.ruleunfolding.trans.UnfoldedRuleTrsTrans;
+import fr.univreunion.nti.program.witness.UnfoldingDerivation;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.Position;
 import fr.univreunion.nti.term.Term;
@@ -96,15 +97,38 @@ public class UnfoldedRuleTrsComp extends UnfoldedRuleTrs {
 			Function left, Term right,
 			int iteration, ParentTrs parent, RuleTrs second,
 			Collection<RuleTrs> scc, Collection<RuleTrs> simpleCycle) {
+		return getInstances(new RuleTrs(left, right), iteration, parent, second, scc, simpleCycle, null);
+	}
+
+	/**
+	 * Builds a composed triple and its possible merge with retained provenance.
+	 *
+	 * @param first the first rule of the composed triple
+	 * @param iteration the unfolding iteration
+	 * @param parent the parent used for textual proof details
+	 * @param second the second rule, with its own provenance
+	 * @param scc the remaining SCC rules
+	 * @param simpleCycle the rules already used in the cycle
+	 * @param derivation the first rule's derivation, or {@code null} if unavailable
+	 * @return the composed triple followed by its merge when unification succeeds
+	 */
+	public static synchronized Collection<UnfoldedRuleTrs> getInstances(
+			RuleTrs first, int iteration, ParentTrs parent, RuleTrs second,
+			Collection<RuleTrs> scc, Collection<RuleTrs> simpleCycle,
+			UnfoldingDerivation derivation) {
+		Function left = first.getLeft();
+		Term right = first.getRight();
 
 		// The triples to return at the end.
 		Collection<UnfoldedRuleTrs> result = new LinkedList<>();
 
 		// We first build a composed triple consisting of the
 		// specified two rules ("left -> right" and "second").
-		result.add(new UnfoldedRuleTrsComp(
+		UnfoldedRuleTrsComp composed = new UnfoldedRuleTrsComp(
 				left, right, iteration, parent,
-				second, scc, simpleCycle));
+				second, scc, simpleCycle);
+		composed.setDerivation(derivation);
+		result.add(composed);
 
 		// We also check whether "right" unifies with the left-hand
 		// side of "second". If the test succeeds, then we build a
@@ -121,7 +145,9 @@ public class UnfoldedRuleTrsComp extends UnfoldedRuleTrs {
 			// this triple with its second rule.
 			result.addAll(UnfoldedRuleTrsTrans.getUnfoldedInstances(
 					leftCopy, secondCopy.getRight(),
-					iteration, parent, scc, simpleCycle));
+					iteration, parent, scc, simpleCycle,
+					derivation == null ? null :
+							UnfoldingDerivation.compose(derivation, UnfoldingDerivation.of(second))));
 
 		return result;
 	}
@@ -160,11 +186,14 @@ public class UnfoldedRuleTrsComp extends UnfoldedRuleTrs {
 
 	/**
 	 * Returns the first rule (i.e., N) of this composed triple.
+	 * The returned rule shares its terms and immutable derivation with this triple.
 	 *
 	 * @return the first rule of this composed triple
 	 */
 	public RuleTrs getFirst() {
-		return new RuleTrs(this.left, this.right);
+		RuleTrs first = new RuleTrs(this.left, this.right);
+		first.setDerivation(this.derivation);
+		return first;
 	}
 
 	/**
@@ -201,7 +230,7 @@ public class UnfoldedRuleTrsComp extends UnfoldedRuleTrs {
 	public UnfoldedRuleTrsComp deepCopy(int iteration, ParentTrs parent) {
 		HashMap<Term, Term> copies = new HashMap<>();
 
-		return new UnfoldedRuleTrsComp(
+		UnfoldedRuleTrsComp copy = new UnfoldedRuleTrsComp(
 				(Function) this.left.deepCopy(copies),
 				this.right.deepCopy(copies),
 				iteration,
@@ -209,6 +238,8 @@ public class UnfoldedRuleTrsComp extends UnfoldedRuleTrs {
 				this.second.deepCopy(),
 				this.scc,
 				this.simpleCycle);
+		copy.derivation = this.derivation;
+		return copy;
 	}
 
 	/**
@@ -320,8 +351,10 @@ public class UnfoldedRuleTrsComp extends UnfoldedRuleTrs {
 					ParentTrsComp.of(this, rule, p, false) : null);
 
 			result.addAll(UnfoldedRuleTrsComp.getInstances(
-					left, right, iteration, parent,
-					this.second, this.scc, this.simpleCycle));
+					new RuleTrs(left, right), iteration, parent,
+					this.second, this.scc, this.simpleCycle,
+					parameters.isWitnessRequested() ?
+							UnfoldingDerivation.forward(this.derivation, rule, p) : null));
 		}
 
 		return result;
@@ -360,10 +393,13 @@ public class UnfoldedRuleTrsComp extends UnfoldedRuleTrs {
 			ParentTrs parent = (parameters.isInVerboseMode() ?
 					ParentTrsComp.of(this, rule, p, true) : null);
 
+			RuleTrs unfoldedSecond = new RuleTrs((Function) left, right);
+			if (parameters.isWitnessRequested())
+				unfoldedSecond.setDerivation(UnfoldingDerivation.backward(
+						UnfoldingDerivation.of(this.second), rule, p));
 			result.addAll(UnfoldedRuleTrsComp.getInstances(
-					this.left, this.right, iteration, parent,
-					new RuleTrs((Function) left, right),
-					this.scc, this.simpleCycle));
+					new RuleTrs(this.left, this.right), iteration, parent,
+					unfoldedSecond, this.scc, this.simpleCycle, this.derivation));
 		}
 
 		return result;

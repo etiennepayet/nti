@@ -31,6 +31,41 @@ import fr.univreunion.nti.program.Verbosity;
 
 class OptionsParserTest {
 
+	/**
+	 * Checks that a witness path is preserved without changing verbosity.
+	 */
+	@Test
+	void parseWitnessDestinationWithoutEnablingVerbosity() {
+		Options options = Options.parse(new String[] {
+				"input.trs", "-witness-json=/tmp/my witnesses=result.json" });
+		assertEquals("/tmp/my witnesses=result.json", options.getWitnessJsonPath());
+		assertEquals(Verbosity.QUIET, options.getVerbosity());
+	}
+
+	/**
+	 * Checks rejection of missing, blank and repeated witness destinations.
+	 */
+	@Test
+	void rejectMissingOrDuplicateWitnessDestination() {
+		for (String option : new String[] { "-witness-json", "-witness-json=", "-witness-json= \t" })
+			assertThrows(IllegalStateException.class,
+					() -> Options.parse(new String[] { "input.trs", option }));
+		assertThrows(IllegalStateException.class, () -> Options.parse(new String[] {
+				"input.trs", "-witness-json=a.json", "-witness-json=b.json" }));
+	}
+
+	/**
+	 * Checks that witness export requires an input file and a proof action.
+	 */
+	@Test
+	void requireAnInputAndProofActionForWitnessExport() {
+		assertThrows(IllegalStateException.class,
+				() -> Options.parse(new String[] { "-witness-json=a.json" }));
+		for (String action : new String[] { "-print", "-stat", "-patunf=0", "--help", "--version" })
+			assertThrows(IllegalStateException.class, () -> Options.parse(new String[] {
+					"input.trs", "-witness-json=a.json", action }));
+	}
+
 	@Test
 	@DisplayName("parse quiet, verbose and very verbose levels")
 	void parseVerbosityLevels() {

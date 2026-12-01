@@ -26,13 +26,18 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 
 import fr.univreunion.nti.program.AnalysisContext;
 import fr.univreunion.nti.program.Argument;
+import fr.univreunion.nti.program.Program;
 import fr.univreunion.nti.program.Proof;
 import fr.univreunion.nti.program.trs.RuleTrs;
 import fr.univreunion.nti.program.trs.Trs;
+import fr.univreunion.nti.program.witness.DerivationWitness;
+import fr.univreunion.nti.program.witness.OriginalTrsRules;
+import fr.univreunion.nti.program.witness.WitnessAction;
 import fr.univreunion.nti.term.Function;
 import fr.univreunion.nti.term.FunctionSymbol;
 import fr.univreunion.nti.term.Position;
@@ -603,8 +608,77 @@ public class TechGuardedContextGrowth implements ProofTechnique {
 			Shell shell,
 			List<CoreEdge> edges) {}
 
-	/** Proof argument for a guarded context-growth certificate. */
+	/**
+	 * Proof argument for a guarded context-growth certificate.
+	 *
+	 * @param witness the shell and checked local paths of the core cycle
+	 * @author <A HREF="mailto:etienne.payet@univ-reunion.fr">Etienne Payet</A>
+	 */
 	private record GuardedGrowthArgument(GrowthWitness witness) implements Argument {
+
+		/**
+		 * Exports eight blocks per core edge: active-to-marked path, marked
+		 * transport out, guarded switch, proper transport in, proper-to-ok path,
+		 * ok transport out, guarded switch, and active transport in.
+		 * At context depth n their counts are 1,n,1,n,1,n,1,n, except that the
+		 * last transport runs n+1 times on the final edge. Its target core is
+		 * P(t), so the extra step reaches G(P^(n+1)(A(t))) from G(P^n(A(t))).
+		 * Local paths execute below the guard and n pumping constructors;
+		 * transport positions move inward or outward. The {@code any} actions
+		 * admit these choices, while both guarded switches stay at the root.
+		 * Every local path is nonempty, so the first block runs positively even
+		 * for n=0. Closure of rewriting under contexts justifies every pass.
+		 *
+		 * @param originalProgram the original input program
+		 * @return the witness, or empty for a non-TRS input
+		 * @throws IllegalArgumentException if a certificate rule is absent from the input
+		 */
+		@Override
+		public Optional<DerivationWitness> getWitness(Program originalProgram) {
+			if (!(originalProgram instanceof Trs trs)) return Optional.empty();
+			Shell shell = this.witness.shell();
+			List<List<WitnessAction>> blocks = new ArrayList<>();
+			for (CoreEdge edge : this.witness.edges()) {
+				blocks.add(pathBlock(trs, edge.activeToMarked()));
+				blocks.add(List.of(action(trs, shell.markedOut(), "any")));
+				blocks.add(List.of(action(trs, shell.markedToProper(), "root")));
+				blocks.add(List.of(action(trs, shell.properIn(), "any")));
+				blocks.add(pathBlock(trs, edge.properToOk()));
+				blocks.add(List.of(action(trs, shell.okOut(), "any")));
+				blocks.add(List.of(action(trs, shell.okToActive(), "root")));
+				blocks.add(List.of(action(trs, shell.activeIn(), "any")));
+			}
+			Term start = wrap(shell.guard(), wrap(shell.active(), this.witness.initialCore()));
+			return Optional.of(new DerivationWitness(DerivationWitness.Strategy.REWRITING,
+					start.toString(), List.of(), blocks, "root"));
+		}
+
+		/**
+		 * Preserves a checked local path's action order while allowing its placement
+		 * below a growing context. Each selected position is that context's path
+		 * followed by the recorded local position, which may itself change per step.
+		 *
+		 * @param original the original input TRS
+		 * @param path the checked nonempty ground derivation
+		 * @return the path's action block
+		 * @throws IllegalArgumentException if a path rule is absent from the input
+		 */
+		private static List<WitnessAction> pathBlock(Trs original, RewritePath path) {
+			return path.steps().stream().map(step -> action(original, step.rule(), "any")).toList();
+		}
+
+		/**
+		 * Numbers an action by identity in the original input.
+		 *
+		 * @param original the original input TRS
+		 * @param rule the certificate rule
+		 * @param position the precise witness position or {@code any}
+		 * @return the original-rule action
+		 * @throws IllegalArgumentException if the rule is absent from the input
+		 */
+		private static WitnessAction action(Trs original, NumberedRule rule, String position) {
+			return new WitnessAction(OriginalTrsRules.numberOf(original, rule.rule()), position);
+		}
 
 		@Override
 		public String getDetails(int indentation) {
