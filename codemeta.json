@@ -9,8 +9,12 @@
     "name": "NTI",
     "version": "2026.12",
     "description": "NTI is a termination and nontermination analyzer for term rewrite systems and logic programs. It can export nontermination witnesses in JSON for supported proof families.",
-    "applicationCategory": "Computer Science",
-    "developmentStatus": "active",
+    "applicationCategory": {
+        "@value": "Computer Science"
+    },
+    "developmentStatus": {
+        "@value": "active"
+    },
     "funder": {
         "@type": "Organization",
         "name": "Université de La Réunion"
